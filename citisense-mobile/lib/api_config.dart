@@ -12,7 +12,7 @@ const bool useRailway = true;
 
 const String newApiUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'https://CHANGE-ME-frelean-api.up.railway.app',
+  defaultValue: 'https://api-production-e546e39f.up.railway.app',
 );
 
 const String serverBaseUrl = useRailway
