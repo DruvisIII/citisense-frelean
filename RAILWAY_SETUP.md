@@ -6,10 +6,11 @@ services, its database and its variables are only ever *looked at*, never
 changed.
 
 > **Golden rule:** everything you click "New", "Add", "Delete" or "Deploy" on
-> in this guide happens in the **new** project (`citisense-frelean`). In the
-> original project you only open the MySQL service's **Variables** tab once,
-> to copy one value (step 3.1). If a step ever asks you to change something
-> in the original project, stop.
+> in this guide happens in the **new** project (`citisense-frelean`), with
+> one exception: step 3.3 adds a temporary `db-copy-temp` service to the
+> original project and deletes it again. In the original project you never
+> change an existing service, variable, volume or domain. If a step ever asks
+> you to, stop.
 
 What you will end up with:
 
@@ -18,7 +19,7 @@ What you will end up with:
 | `MySQL` | Railway's MySQL template | private only |
 | `api` (mobile app's PHP API) | `citisense-mobile/api/` | `https://<api>.up.railway.app` |
 | `admin` (admin website) | `CITISENSE/` | `https://<admin>.up.railway.app` |
-| `db-copy` (temporary, deleted after use) | `tools/db-copy/` | none |
+| `db-copy-temp` (in the ORIGINAL project for a few minutes, then deleted) | `tools/db-copy/` | none |
 
 ---
 
@@ -56,65 +57,72 @@ This database is empty for now; step 3 fills it.
 
 ## 3. Copy the original database into the new one
 
-The `db-copy` service reads the original database once (a read-only
-snapshot; it never writes to it), loads everything into the new `MySQL`,
-checks that every table, row, index, foreign key, view, trigger and routine
-matches, and stops. It refuses to run if the target is the original server,
-or if the target already has tables.
+The original database has only a private address (`mysql.railway.internal`),
+which works only inside the original project. So the copy tool runs **once,
+as a temporary service inside the original project**: it reads the original
+database there (a read-only snapshot; it never writes to it) and sends the
+copy to the new database's public address. Then you delete it.
 
-### 3.1 Copy the original database's public address (read only)
+This adds nothing permanent to the original project, and changes none of its
+existing services, variables, volumes or domains. The tool also refuses to
+write if the target is the original server, or if the target already has
+tables (the original does), so mixing up the two addresses cannot harm the
+original.
 
-1. Open the **original** project → its **MySQL** service → **Variables** tab.
-2. Find **`MYSQL_PUBLIC_URL`** (not `MYSQL_URL`), click the eye icon, and
-   copy the value. It must look like
-   `mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway`: the part after `@`
-   ends in **`.proxy.rlwy.net`** and has a port number. If it says
-   `mysql.railway.internal`, you copied `MYSQL_URL`: that private address
-   only works inside the original project.
-3. Leave the original project. Don't change anything there.
+### 3.1 Give the NEW database a public address (new project)
 
-> If there is **no `MYSQL_PUBLIC_URL`**, the original database has public
-> networking switched off. Turning it on would change the original service,
-> so **stop here** and ask for another way (for example, a dump made from
-> your own computer).
+1. **New** project → **MySQL** service → **Settings** → **Networking** →
+   **TCP Proxy** → enter port `3306` → **Add**.
+2. Railway shows an address like `abcd.proxy.rlwy.net:12345`. Note it.
+3. **Variables** tab of the same (new) MySQL: if `MYSQL_PUBLIC_URL` now
+   exists, copy it. If not, build it from the variables shown there:
 
-### 3.2 Run the copy
+   ```
+   mysql://<MYSQLUSER>:<MYSQLPASSWORD>@abcd.proxy.rlwy.net:12345/<MYSQLDATABASE>
+   ```
 
-1. In the **new** project: **Create** → **GitHub Repo** →
-   `DruvisIII/citisense-frelean`.
-2. Before it builds (or if it fails, that's fine), open the new service →
-   **Settings**:
-   * **Service name**: `db-copy`
-   * **Source → Branch**: `claude/laughing-hopper-5w9btl`
+   This is the **TARGET** address. Its host must end in `.proxy.rlwy.net`.
+
+### 3.2 Copy the original's private address (original project, read only)
+
+1. **Original** project → its **MySQL** service → **Variables** → copy
+   **`MYSQL_URL`** (host `mysql.railway.internal`). This is the **SOURCE**.
+2. Don't change anything on that service.
+
+### 3.3 Run the copy (temporary service in the original project)
+
+1. If the new project has a `db-copy` service from an earlier try, delete it
+   there (Settings → Danger → Delete service).
+2. **Original** project: **Create** → **GitHub Repo** →
+   `DruvisIII/citisense-frelean`. (A first automatic deploy may fail with
+   "Set SOURCE_DATABASE_URL"; that is harmless — it stops before connecting.)
+3. This new service's **Settings** (only this service):
+   * **Service name**: `db-copy-temp`
+   * **Source → Branch**: `claude/laughing-hopper-5w9btl` (skip if the list
+     doesn't load: it is the default branch)
    * **Source → Root Directory**: `/tools/db-copy`
    * **Config-as-code → Railway Config File**: `/tools/db-copy/railway.json`
-3. **Variables** tab → **Raw Editor**, paste, and replace the first value
-   with what you copied in 3.1:
+   * **Deploy → Restart Policy**: **Never**
+4. Its **Variables** tab → **Raw Editor** (this service only, not shared
+   variables), paste both values as plain text:
 
    ```
-   SOURCE_DATABASE_URL=mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway
-   TARGET_DATABASE_URL=${{MySQL.MYSQL_URL}}
+   SOURCE_DATABASE_URL=<original MYSQL_URL from 3.2, host mysql.railway.internal>
+   TARGET_DATABASE_URL=<new database address from 3.1, host ...proxy.rlwy.net>
    ```
-
-   `${{MySQL.MYSQL_URL}}` is the **new** database (Railway fills it in; it
-   can only point to a service inside this new project).
-   Paste the source value as plain text; do not use a `${{…}}` reference for
-   it.
-4. **Settings → Deploy → Restart Policy: Never**, so a failed run stops
-   instead of retrying again and again.
-5. Click **Deploy** (or **Redeploy**). Open **Deployments → View logs**.
-6. Wait for these lines at the end:
+5. **Deploy** → **Deployments → View logs**. Wait for:
 
    ```
    [db-copy] All N rows and every table, index, key, view, trigger and routine match.
    [db-copy] DONE. The new database is a complete, separate copy. The original was only read.
    ```
 
-   The service then shows **Completed** (it does not keep running).
-   If you see `ERROR`, read the message: nothing was written to the
-   original in any case. Fix the variable it names and redeploy.
-7. **Delete the `db-copy` service** (Settings → Danger → Delete service).
-   This also removes the original database's address from the new project.
+   If you see `ERROR`, nothing was written to the original. Read the
+   message, fix the variable it names, redeploy.
+6. **Delete `db-copy-temp`** from the original project (Settings → Danger →
+   Delete service). The original project is now exactly as before.
+7. Optional: in the **new** project, remove the MySQL **TCP Proxy** again
+   (Settings → Networking). The copied services use the private address.
 
 What the copy changes **in the new database only**: it empties
 `user_device_tokens` (phones of the original app's residents — both apps use
@@ -298,8 +306,10 @@ fully, just without push notifications.
 
 | Problem | Fix |
 | --- | --- |
-| `db-copy`: `Cannot connect to the ORIGINAL database`, `Access denied`, or `private address mysql.railway.internal` | `SOURCE_DATABASE_URL` must be the original's `MYSQL_PUBLIC_URL` (host ends in `.proxy.rlwy.net`), not `MYSQL_URL`. |
-| `db-copy`: `already has N tables` | The new database was already filled. Nothing to do; or, to start over, delete and re-add the new `MySQL` service. |
+| `db-copy`: `Cannot connect to the ORIGINAL database` | The service must run in the ORIGINAL project, with `SOURCE_DATABASE_URL` = the original's `MYSQL_URL`. |
+| `db-copy`: `Cannot connect to the NEW database` | `TARGET_DATABASE_URL` must be the new database's public address (step 3.1, host ends in `.proxy.rlwy.net`). |
+| `db-copy`: `Both addresses are private` | It runs in the wrong project, or TARGET is not the public address. See step 3. |
+| `db-copy`: `already has N tables` | The new database was already filled. Nothing to do; or, to start over, delete and re-add the new `MySQL` service (never the original's). |
 | `Database connection failed.` on admin/api | Check the five `DB_*` variables and that the database service is named `MySQL`. |
 | Report photos don't show in the admin | `CS_MEDIA_FALLBACK_URL` must be the new API address ending in `/`. |
 | Announcement pictures don't show in the app | `ANNOUNCEMENT_MEDIA_BASE_URL` on `api` must be the new admin address; redeploy `api`. |
