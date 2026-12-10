@@ -169,7 +169,7 @@ tables. Residents simply log in again in the copied app.
    | `ROBOFLOW_API_KEY` | photo classification when a report is submitted |
    | `BREVO_API_KEY` + `MAIL_FROM_EMAIL` (or `GMAIL_SCRIPT_URL` + `GMAIL_SCRIPT_SECRET`) | OTP and password-reset emails (`citisense-mobile/README.md`) |
    | `FEEDBACK_EMAIL` | where app feedback is emailed (default `citisensedevs@gmail.com`) |
-   | `FIREBASE_SERVICE_ACCOUNT_JSON` | push notifications — **leave it out** until step 7.2 |
+   | `FIREBASE_SERVICE_ACCOUNT_JSON` | push notifications — the copy's own Firebase key, see step 7.3 |
 
    Reusing the same Roboflow / email keys does not change the original, but
    both copies then share those accounts' quotas.
@@ -255,27 +255,52 @@ Either edit `citisense-mobile/lib/api_config.dart` and replace
 flutter build apk --dart-define=API_URL=https://<NEW api>.up.railway.app
 ```
 
-### 7.2 Before installing it on a phone that has the original app
+### 7.2 Its own app ID and Firebase project (done)
 
-The copy still has the original's Android app ID (`com.example.citisense`)
-and Firebase project (`citisense-7d9f3`). Installed on a phone that has the
-original app, it would **replace** the original app there. To make it a
-separate app:
+The copy is a separate app: Android app ID `com.citisense.frelean` and its
+own Firebase project `citisense-frelean` (`lib/firebase_options.dart`,
+`android/app/google-services.json`). It installs next to the original app
+instead of replacing it, and its push notifications can never reach the
+original app's phones. If an older build of the copy (`com.example.citisense`)
+is on a phone, uninstall it; residents log in again in the new one.
 
-1. Create a **new** Firebase project (e.g. `citisense-frelean`) at
-   https://console.firebase.google.com.
-2. In `citisense-mobile/android/app/build.gradle.kts` change
-   `applicationId` (and `namespace`) to e.g. `com.citisense.frelean`.
-3. In `citisense-mobile/`, run `flutterfire configure --project=<new project id>`
-   (it replaces `lib/firebase_options.dart` and
-   `android/app/google-services.json`).
-4. In the new Firebase project: Project settings → Service accounts →
-   **Generate new private key**, and put the whole file into the `api`
-   service's `FIREBASE_SERVICE_ACCOUNT_JSON` variable. Push notifications
-   then work in the copy and can never reach the original app's phones.
+### 7.3 Turn on push notifications
 
-Until then, leave `FIREBASE_SERVICE_ACCOUNT_JSON` unset: the copy works
-fully, just without push notifications.
+The admin website only saves report updates and announcements; the API's
+`push_dispatch.php` sends the pushes for them. Two things are needed, in this
+order (a dispatcher run without the key marks items as handled without
+sending them):
+
+1. **Firebase key on the API.** In the Firebase console, project
+   `citisense-frelean` (not the original's `citisense-7d9f3`): Project
+   settings → Service accounts → **Generate new private key**. In the new
+   Railway project, `api` service → Variables, add
+   `FIREBASE_SERVICE_ACCOUNT_JSON` and paste the whole file (or the file in
+   base64). Redeploy `api`.
+2. **Dispatcher worker.** In the new project: **+ Create** → **GitHub Repo**
+   → `DruvisIII/citisense-frelean`, branch `claude/laughing-hopper-5w9btl`.
+   Name the service `push-dispatcher`. Settings → **Root Directory**
+   `/tools/push-dispatcher` (no public domain needed). Variables →
+   Raw Editor:
+
+   ```
+   API_URL=https://${{api.RAILWAY_PUBLIC_DOMAIN}}
+   PUSH_DISPATCH_SECRET=${{api.PUSH_DISPATCH_SECRET}}
+   ```
+
+   (Use your API service's name in place of `api` if it differs.) Deploy.
+   It calls `push_dispatch.php` every 15 seconds
+   (`DISPATCH_INTERVAL_SECONDS` to change that). Its log shows one line at
+   start, then only runs that sent something, and any errors.
+
+   The first call on a new database marks everything already there as
+   sent, so old items are not pushed; pushes start from the next change.
+
+Check: log in to the app on a phone (this saves the phone's push token),
+allow notifications, then change one of that resident's reports in the
+admin site. A "Report Update" push arrives within about 15 seconds, and the
+worker's log shows `"pushesSent":1`. If it shows `"pushesSent":0`, look at
+the `api` service's log for a line starting with `FCM:`.
 
 ---
 
@@ -303,9 +328,8 @@ fully, just without push notifications.
 * Optional, as on the original: run the Overdue check every few minutes with
   a cron service (same repository, Root Directory `/CITISENSE`, same `DB_*`
   variables, Start Command `php cron/check_overdue.php`, Cron Schedule
-  `*/5 * * * *`), and call
-  `https://<NEW api>/push_dispatch.php?key=<PUSH_DISPATCH_SECRET>` on a
-  schedule if the original does that for push notifications.
+  `*/5 * * * *`). Push notifications are sent by the `push-dispatcher`
+  service (step 7.3).
 
 ## 10. New categories, points and leaderboards (copy only)
 

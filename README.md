@@ -30,15 +30,16 @@ Only what keeps the copy separate and deployable:
 * `media_import.php` in both PHP services — a one-time importer for the
   pictures stored on the original servers' volumes. Switched off unless
   `MEDIA_IMPORT_SOURCE_URL` and `MEDIA_IMPORT_KEY` are set.
+* `tools/push-dispatcher/` — a small always-on service that calls the copy
+  API's `push_dispatch.php` every 15 seconds, so push notifications go out
+  (RAILWAY_SETUP.md step 7.3). The copy has its own Firebase project
+  (`citisense-frelean`) and Android app ID (`com.citisense.frelean`).
 * `tools/db-copy/` — reads the original database once (read-only snapshot),
   loads it into the new database, verifies every table/row/index/key/view/
   trigger/routine, and refuses to write to the original server.
 
 ## Still shared with the originals (by design, until you change it)
 
-* **Firebase** project `citisense-7d9f3` and Android app ID
-  `com.example.citisense`. See RAILWAY_SETUP.md step 7.2 before installing
-  the copied app on a phone that has the original app.
 * Third-party accounts whose keys you choose to reuse (Roboflow, email).
   Reusing them changes nothing in the originals but shares their quotas.
 
