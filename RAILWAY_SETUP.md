@@ -69,16 +69,20 @@ write if the target is the original server, or if the target already has
 tables (the original does), so mixing up the two addresses cannot harm the
 original.
 
-### 3.1 Give the NEW database a public address (new project)
+### 3.1 Give the NEW database a temporary public address (new project)
 
-1. **New** project → **MySQL** service → **Settings** → **Networking** →
-   **TCP Proxy** → enter port `3306` → **Add**.
-2. Railway shows an address like `abcd.proxy.rlwy.net:12345`. Note it.
-3. **Variables** tab of the same (new) MySQL: if `MYSQL_PUBLIC_URL` now
-   exists, copy it. If not, build it from the variables shown there:
+1. Check the project name at the top left says `citisense-frelean`. Then
+   **New** project → **MySQL** service → **Settings** → **Networking** →
+   **Add Public Access** (older Railway versions call it **TCP Proxy**; enter
+   port `3306` if asked).
+2. Railway adds a public host and port and creates the variable
+   `MYSQL_PUBLIC_URL`.
+3. **Variables** tab of the same (new) MySQL: copy `MYSQL_PUBLIC_URL` (host
+   ends in `.proxy.rlwy.net`, followed by a port). If it is missing, build it
+   from the variables shown there:
 
    ```
-   mysql://<MYSQLUSER>:<MYSQLPASSWORD>@abcd.proxy.rlwy.net:12345/<MYSQLDATABASE>
+   mysql://<MYSQLUSER>:<MYSQLPASSWORD>@<public host>:<public port>/<MYSQLDATABASE>
    ```
 
    This is the **TARGET** address. Its host must end in `.proxy.rlwy.net`.
@@ -121,8 +125,9 @@ original.
    message, fix the variable it names, redeploy.
 6. **Delete `db-copy-temp`** from the original project (Settings → Danger →
    Delete service). The original project is now exactly as before.
-7. Optional: in the **new** project, remove the MySQL **TCP Proxy** again
-   (Settings → Networking). The copied services use the private address.
+7. In the **new** project, remove the MySQL's public access again
+   (Settings → Networking). The copied services use the private address
+   `mysql.railway.internal`, so nothing needs it after the copy.
 
 What the copy changes **in the new database only**: it empties
 `user_device_tokens` (phones of the original app's residents — both apps use
