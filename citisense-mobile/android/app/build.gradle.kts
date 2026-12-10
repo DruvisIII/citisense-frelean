@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.citisense"
+    namespace = "com.citisense.frelean"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

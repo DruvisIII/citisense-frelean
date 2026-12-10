@@ -41,56 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBZoZ6bkX0Yl3ypCv7Xn4llNCl6U1IiIYc',
-    appId: '1:1067280476980:web:99bfe5e28335f548195361',
-    messagingSenderId: '1067280476980',
-    projectId: 'citisense-7d9f3',
-    authDomain: 'citisense-7d9f3.firebaseapp.com',
-    storageBucket: 'citisense-7d9f3.firebasestorage.app',
-    measurementId: 'G-MKYWQ5LSTD',
+    apiKey: 'AIzaSyA8oL0Y8SWzMqAAXq9iL9NLKqYCyaWH-oY',
+    appId: '1:271018045611:web:6571b3cf7f0dca869107ee',
+    messagingSenderId: '271018045611',
+    projectId: 'citisense-frelean',
+    authDomain: 'citisense-frelean.firebaseapp.com',
+    storageBucket: 'citisense-frelean.firebasestorage.app',
+    measurementId: 'G-T7JRCP4M0W',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDECDRQ4Srtxz8MAUe_9ezq_t84h0gg0go',
-    appId: '1:1067280476980:android:384b9f1d5f42cd5b195361',
-    messagingSenderId: '1067280476980',
-    projectId: 'citisense-7d9f3',
-    storageBucket: 'citisense-7d9f3.firebasestorage.app',
+    apiKey: 'AIzaSyCH97B3gIKk6Ky-D_oUyRBeWvpV6CyQs2U',
+    appId: '1:271018045611:android:463bd2519fc0b25f9107ee',
+    messagingSenderId: '271018045611',
+    projectId: 'citisense-frelean',
+    storageBucket: 'citisense-frelean.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDwuZoSREBm8DQ-8NlJng6VzAO0YYhboNw',
-    appId: '1:1067280476980:ios:18ff077b9135eb0f195361',
-    messagingSenderId: '1067280476980',
-    projectId: 'citisense-7d9f3',
-    storageBucket: 'citisense-7d9f3.firebasestorage.app',
-    androidClientId:
-        '1067280476980-k9sdjlligr08c37oj5h0uunaj6f68guo.apps.googleusercontent.com',
-    iosClientId:
-        '1067280476980-08r2u7oarrel9hu2vgi5dd4ngpuam19v.apps.googleusercontent.com',
+    apiKey: 'AIzaSyD91PWTv9FoO8Y1CBTD2cPRc_s47_fG0W8',
+    appId: '1:271018045611:ios:2a14ce9f89d64f569107ee',
+    messagingSenderId: '271018045611',
+    projectId: 'citisense-frelean',
+    storageBucket: 'citisense-frelean.firebasestorage.app',
     iosBundleId: 'com.example.citisense',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyDwuZoSREBm8DQ-8NlJng6VzAO0YYhboNw',
-    appId: '1:1067280476980:ios:18ff077b9135eb0f195361',
-    messagingSenderId: '1067280476980',
-    projectId: 'citisense-7d9f3',
-    storageBucket: 'citisense-7d9f3.firebasestorage.app',
-    androidClientId:
-        '1067280476980-k9sdjlligr08c37oj5h0uunaj6f68guo.apps.googleusercontent.com',
-    iosClientId:
-        '1067280476980-08r2u7oarrel9hu2vgi5dd4ngpuam19v.apps.googleusercontent.com',
+    apiKey: 'AIzaSyD91PWTv9FoO8Y1CBTD2cPRc_s47_fG0W8',
+    appId: '1:271018045611:ios:2a14ce9f89d64f569107ee',
+    messagingSenderId: '271018045611',
+    projectId: 'citisense-frelean',
+    storageBucket: 'citisense-frelean.firebasestorage.app',
     iosBundleId: 'com.example.citisense',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBZoZ6bkX0Yl3ypCv7Xn4llNCl6U1IiIYc',
-    appId: '1:1067280476980:web:b677124fbfcbd861195361',
-    messagingSenderId: '1067280476980',
-    projectId: 'citisense-7d9f3',
-    authDomain: 'citisense-7d9f3.firebaseapp.com',
-    storageBucket: 'citisense-7d9f3.firebasestorage.app',
-    measurementId: 'G-HB4SLNSNY4',
+    apiKey: 'AIzaSyA8oL0Y8SWzMqAAXq9iL9NLKqYCyaWH-oY',
+    appId: '1:271018045611:web:d52b2fdf99d8b70e9107ee',
+    messagingSenderId: '271018045611',
+    projectId: 'citisense-frelean',
+    authDomain: 'citisense-frelean.firebaseapp.com',
+    storageBucket: 'citisense-frelean.firebasestorage.app',
+    measurementId: 'G-FJJTWHEPM4',
   );
 }
