@@ -91,7 +91,7 @@ class PointsHistoryEntry {
     switch (label) {
       case 'Main report':
         return reason.startsWith('No longer a duplicate')
-            ? 'Now the first report'
+            ? 'Now the main report'
             : 'Report accepted';
       case 'Duplicate report':
         return reason.startsWith('Marked as a duplicate')

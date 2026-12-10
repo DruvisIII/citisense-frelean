@@ -172,7 +172,7 @@ void main() {
     expect(title('Main report', 'Main report accepted'), 'Report accepted');
     expect(
       title('Main report', 'No longer a duplicate: counted as a main report'),
-      'Now the first report',
+      'Now the main report',
     );
     expect(
       title('Duplicate report', 'Duplicate of report REP003 accepted'),
