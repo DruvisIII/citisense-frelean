@@ -1,0 +1,724 @@
+/* ==========================================================================
+   CitiSense Admin — Announcements
+   ========================================================================== */
+
+.ann-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.ann-header h1 {
+    font-size: 32px;
+    letter-spacing: -0.4px;
+}
+
+.ann-header p {
+    margin-top: 6px;
+    max-width: 680px;
+    font-size: 17px;
+    color: var(--cs-muted);
+}
+
+.ann-mascot {
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.ann-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 20px;
+}
+
+.ann-search {
+    flex: 1 1 420px;
+    display: flex;
+    gap: 10px;
+}
+
+.ann-search .cs-input-icon {
+    flex: 1;
+}
+
+.ann-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ann-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px 24px;
+}
+
+.ann-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary);
+    font-size: 24px;
+}
+
+.ann-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ann-content h2 {
+    font-size: 20px;
+    color: var(--cs-primary);
+}
+
+.ann-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--cs-subtle);
+}
+
+.ann-meta i {
+    margin-right: 4px;
+}
+
+.ann-text {
+    margin-top: 12px;
+    line-height: 1.65;
+    color: var(--cs-text);
+    word-break: break-word;
+}
+
+.ann-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 860px) {
+    .ann-card {
+        flex-wrap: wrap;
+    }
+
+    .ann-actions {
+        width: 100%;
+        padding-left: 74px;
+    }
+}
+
+@media (max-width: 640px) {
+    .ann-mascot {
+        display: none;
+    }
+
+    .ann-header h1 {
+        font-size: 26px;
+    }
+
+    .ann-toolbar > .cs-btn {
+        width: 100%;
+    }
+
+    .ann-search {
+        flex-basis: 100%;
+    }
+
+    .ann-card {
+        padding: 18px;
+    }
+
+    .ann-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+    }
+
+    .ann-actions {
+        padding-left: 0;
+    }
+
+    .ann-actions > *,
+    .ann-actions .cs-btn {
+        flex: 1;
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   Pictures
+   ========================================================================== */
+
+/* Gallery inside an announcement card */
+
+.ann-gallery {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+    max-width: 640px;
+}
+
+.ann-gallery-1 { grid-template-columns: 1fr; }
+.ann-gallery-2 { grid-template-columns: repeat(2, 1fr); }
+.ann-gallery-3 { grid-template-columns: repeat(3, 1fr); }
+
+.ann-photo {
+    position: relative;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--cs-radius);
+    background: var(--cs-surface-alt);
+    aspect-ratio: 4 / 3;
+    cursor: zoom-in;
+}
+
+.ann-gallery-1 .ann-photo {
+    aspect-ratio: 16 / 9;
+}
+
+.ann-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+}
+
+.ann-photo:hover img {
+    transform: scale(1.03);
+}
+
+.ann-photo-more {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 30, 70, 0.55);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Comments under each announcement ---------------------------------------- */
+
+.ann-comments-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px 14px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-surface-alt);
+    border: 1px solid var(--cs-border);
+    color: var(--cs-muted);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ann-comments-toggle:hover,
+.ann-comments-toggle[aria-expanded="true"] {
+    border-color: var(--cs-primary);
+    color: var(--cs-primary);
+}
+
+.ann-comments-toggle.has-unread {
+    color: var(--cs-navy);
+}
+
+.ann-comments-chevron {
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
+
+.ann-comments-toggle[aria-expanded="true"] .ann-comments-chevron {
+    transform: rotate(180deg);
+}
+
+.ann-comments {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-lg);
+    background: var(--cs-surface-alt);
+}
+
+.ann-comment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.ann-comment {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+}
+
+/* Replies sit under the comment they belong to, like Facebook */
+.ann-replies {
+    grid-column: 2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ann-replies:not(:empty) {
+    margin-top: 10px;
+}
+
+/* From the third level down, replies stop moving further right (the
+   "Replying to <name>" line still says which comment they answer). */
+.ann-replies .ann-replies .ann-replies {
+    grid-column: 1 / -1;
+}
+
+.ann-comment.is-reply .ann-comment-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+}
+
+.ann-reply-to {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--cs-primary);
+    font-weight: 600;
+}
+
+.ann-reply-to.is-missing {
+    color: var(--cs-subtle);
+    font-style: italic;
+    font-weight: 500;
+}
+
+.ann-reply-form {
+    grid-column: 2;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--cs-primary);
+    border-radius: var(--cs-radius-sm);
+    background: var(--cs-surface, #fff);
+}
+
+.ann-reply-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: var(--cs-muted);
+    font-size: 14px;
+}
+
+.ann-reply-label > i {
+    color: var(--cs-primary);
+}
+
+.ann-reply-label span {
+    flex: 1;
+}
+
+.ann-reply-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.ann-reply-row .cs-textarea {
+    min-height: 44px;
+}
+
+@media (max-width: 640px) {
+    .ann-reply-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.ann-comment-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+.ann-comment.is-mine .ann-comment-avatar {
+    background: var(--cs-primary);
+    color: #fff;
+}
+
+.ann-comment-body {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--cs-surface, #fff);
+    border: 1px solid var(--cs-border);
+}
+
+.ann-comment.is-mine .ann-comment-body {
+    background: var(--cs-primary-soft);
+    border-color: transparent;
+}
+
+.ann-comment.is-new .ann-comment-body {
+    border-color: var(--cs-primary);
+}
+
+.ann-comment.is-hidden .ann-comment-body {
+    opacity: 0.6;
+    border-style: dashed;
+}
+
+.ann-comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 14px;
+}
+
+.ann-comment-head strong {
+    color: var(--cs-text);
+}
+
+.ann-comment-head time {
+    color: var(--cs-subtle);
+}
+
+.ann-comment-tag {
+    padding: 1px 8px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ann-comment-tag.is-new {
+    background: var(--cs-navy);
+}
+
+.ann-comment-body p {
+    margin-top: 4px;
+    line-height: 1.55;
+    color: var(--cs-text);
+    word-break: break-word;
+}
+
+.ann-comment-hidden-note {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--cs-muted);
+}
+
+.ann-comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 6px;
+}
+
+.ann-comment-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--cs-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ann-comment-action:hover {
+    color: var(--cs-primary);
+    text-decoration: underline;
+}
+
+.ann-comment-action.is-danger:hover {
+    color: var(--cs-danger, #dc2626);
+}
+
+.ann-comments-empty {
+    color: var(--cs-muted);
+    font-size: 15px;
+}
+
+.ann-comment-form {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--cs-border);
+}
+
+.ann-comment-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+    .ann-comments {
+        padding: 12px;
+    }
+
+    .ann-comment-form-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Picker inside the create / edit forms */
+
+.ann-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+}
+
+.ann-picker-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--cs-radius-sm);
+    background: var(--cs-surface-alt);
+    aspect-ratio: 1;
+    border: 1px solid var(--cs-border);
+}
+
+.ann-picker-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ann-picker-item.is-removed img {
+    opacity: 0.3;
+    filter: grayscale(1);
+}
+
+.ann-picker-item.is-new::after {
+    content: "New";
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    padding: 2px 8px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ann-picker-remove {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(15, 30, 70, 0.78);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ann-picker-remove:hover {
+    background: var(--cs-danger);
+}
+
+.ann-picker-note {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: var(--cs-overdue-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ann-picker-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 20px;
+    border: 2px dashed var(--cs-border-strong);
+    border-radius: var(--cs-radius);
+    background: var(--cs-surface-alt);
+    color: var(--cs-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.ann-picker-drop i {
+    font-size: 28px;
+    color: var(--cs-primary);
+}
+
+.ann-picker-drop small {
+    color: var(--cs-subtle);
+    font-size: 14px;
+}
+
+.ann-picker-drop:hover,
+.ann-picker-drop.is-dragging {
+    border-color: var(--cs-primary);
+    background: var(--cs-primary-softer);
+}
+
+[data-photo-input]:focus-visible + .ann-picker-error,
+.ann-picker-drop:focus-within {
+    box-shadow: var(--cs-focus);
+}
+
+.ann-picker-error {
+    padding: 10px 12px;
+    border-radius: var(--cs-radius-sm);
+    background: #fff5f5;
+    border: 1px solid #f7c7c7;
+    color: var(--cs-overdue-text);
+    font-size: 15px;
+}
+
+/* Picture viewer */
+
+.ann-lightbox {
+    background: rgba(8, 15, 35, 0.9);
+}
+
+.ann-lightbox-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: min(1100px, 100%);
+}
+
+.ann-lightbox-inner img {
+    max-width: 100%;
+    max-height: calc(100vh - 140px);
+    border-radius: var(--cs-radius);
+    box-shadow: var(--cs-shadow-lg);
+    animation: cs-pop 0.18s ease-out;
+}
+
+.ann-lightbox-close {
+    align-self: flex-end;
+}
+
+.ann-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--cs-navy);
+    font-size: 22px;
+    transform: translateY(-50%);
+}
+
+.ann-lightbox-nav.is-prev { left: -66px; }
+.ann-lightbox-nav.is-next { right: -66px; }
+
+.ann-lightbox-count {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 1280px) {
+    .ann-lightbox-nav.is-prev { left: 10px; }
+    .ann-lightbox-nav.is-next { right: 10px; }
+}
+
+@media (max-width: 640px) {
+    .ann-gallery-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Phones: icon beside the title only; text, pictures, comments and buttons
+   use the full card width. Edit and Delete get the same width. */
+@media (max-width: 640px) {
+    .ann-card {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ann-content {
+        display: contents;
+    }
+
+    .ann-icon {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .ann-content h2 {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .ann-content > :not(h2),
+    .ann-actions {
+        grid-column: 1 / -1;
+        margin-top: 0;
+    }
+
+    .ann-comments-toggle {
+        justify-self: start;
+    }
+
+    /* Two equal halves: Edit | Delete */
+    .ann-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ann-actions .cs-btn {
+        width: 100%;
+        min-width: 0;
+    }
+}

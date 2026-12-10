@@ -1,0 +1,291 @@
+/* ==========================================================================
+   CitiSense Admin — Settings
+   Mirrors the mobile app's Settings screen (header + mascot, rounded cards,
+   uppercase section labels).
+   ========================================================================== */
+
+.set-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.set-header h1 {
+    font-size: 36px;
+    letter-spacing: -0.4px;
+}
+
+.set-header p {
+    margin-top: 6px;
+    font-size: 18px;
+    color: var(--cs-muted);
+}
+
+.set-mascot {
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.set-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.set-password {
+    grid-column: 1 / -1;
+}
+
+.set-grid .cs-section-title {
+    margin-bottom: 18px;
+}
+
+.set-note {
+    margin: -10px 0 18px;
+}
+
+/* Profile */
+
+/* The Profile picture and Account information cards share a row: same height. */
+.set-grid > .set-profile,
+.set-grid > .set-profile + .cs-card {
+    align-self: stretch;
+}
+
+.set-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.set-avatar {
+    width: 104px;
+    height: 104px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary);
+    font-size: 34px;
+    font-weight: 700;
+    box-shadow: 0 0 0 4px var(--cs-surface), 0 0 0 6px var(--cs-primary-soft);
+}
+
+.set-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.set-profile-info {
+    min-width: 0;
+}
+
+.set-profile-info h3 {
+    font-size: 22px;
+}
+
+.set-profile-info p {
+    margin: 2px 0 10px;
+    color: var(--cs-muted);
+    word-break: break-all;
+}
+
+.set-picture-form {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cs-border);
+}
+
+.set-picture-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+
+.set-picture-actions label {
+    cursor: pointer;
+}
+
+/* The file input is visually hidden; show focus on its label */
+#profilePictureInput:focus-visible + .set-picture-actions label {
+    box-shadow: var(--cs-focus);
+}
+
+.set-picture-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--cs-radius);
+    background: var(--cs-primary-softer);
+    border: 1px solid #cfdcf8;
+}
+
+.set-picture-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.set-inline-error {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--cs-radius);
+    background: #fff5f5;
+    border: 1px solid #f7c7c7;
+    color: var(--cs-overdue-text);
+}
+
+/* Account information */
+
+.set-info {
+    display: grid;
+    gap: 0;
+    margin: 0;
+}
+
+.set-info > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--cs-border);
+}
+
+.set-info > div:last-child {
+    border-bottom: 0;
+}
+
+.set-info dt {
+    color: var(--cs-subtle);
+}
+
+.set-info dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--cs-navy);
+    text-align: right;
+    word-break: break-word;
+}
+
+/* Password */
+
+.set-password-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.set-password-input {
+    position: relative;
+}
+
+.set-password-input .cs-input {
+    padding-right: 96px;
+}
+
+.set-show-password {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--cs-primary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.set-show-password:hover {
+    background: var(--cs-primary-softer);
+}
+
+/* Side by side (wide screens): the picture and name are centred in the
+   card and the picture buttons sit at the bottom, using the card's height. */
+@media (min-width: 1101px) {
+    .set-profile {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .set-profile > .cs-card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .set-profile-row {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+    }
+
+    .set-avatar {
+        width: 136px;
+        height: 136px;
+        font-size: 44px;
+    }
+
+    .set-picture-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 1100px) {
+    .set-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .set-password-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+}
+
+@media (max-width: 640px) {
+    .set-mascot {
+        width: 110px;
+    }
+
+    .set-header h1 {
+        font-size: 28px;
+    }
+
+    .set-header p {
+        font-size: 16px;
+    }
+
+    .set-profile-row {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .set-picture-actions .cs-btn,
+    .set-picture-buttons .cs-btn,
+    .cs-form-actions .cs-btn {
+        width: 100%;
+    }
+
+    .set-info > div {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .set-info dd {
+        text-align: left;
+    }
+}

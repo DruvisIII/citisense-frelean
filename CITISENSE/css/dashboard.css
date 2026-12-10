@@ -1,0 +1,499 @@
+/* ==========================================================================
+   CitiSense Admin — Dashboard
+   Shared layout, sidebar and components live in citisense.css.
+   ========================================================================== */
+
+/* Welcome (mirrors the mobile Home greeting) ------------------------------- */
+
+.dash-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.dash-welcome .cs-location-chip {
+    margin: 0 0 14px;
+}
+
+.dash-greeting {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--cs-muted);
+}
+
+.dash-welcome h1 {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+}
+
+.dash-subtitle {
+    margin-top: 6px;
+    font-size: 17px;
+    color: var(--cs-muted);
+}
+
+.dash-mascot {
+    width: 240px;
+    flex-shrink: 0;
+}
+
+/* Call to action (the mobile "Report an Issue" card) ----------------------- */
+
+.dash-cta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: var(--cs-radius-lg);
+    background: linear-gradient(135deg, #2f6df0 0%, #1d4ed8 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+}
+
+.dash-cta-icon {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.dash-cta-text {
+    flex: 1;
+}
+
+.dash-cta h2 {
+    color: #fff;
+    font-size: 23px;
+}
+
+.dash-cta p {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 17px;
+}
+
+.dash-cta-button {
+    background: #fff;
+    color: var(--cs-primary-hover);
+}
+
+.dash-cta-button:hover {
+    background: var(--cs-primary-soft);
+}
+
+/* Sections ----------------------------------------------------------------- */
+
+.dash-section-title {
+    margin-bottom: 14px;
+    font-size: 21px;
+}
+
+.dash-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/*
+ * Report summary cards. Each card is a size container: its contents follow
+ * the CARD's width, not the screen's.
+ *   - narrow card  -> icon above, number and label below, all centred;
+ *   - wider card   -> icon beside the number and label, as one centred row
+ *                     (e.g. "Total Reports" stretched over two columns).
+ */
+.dash-stats .dash-stat {
+    container-type: inline-size;
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    padding: 18px 16px;
+}
+
+.dash-stat-inner {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dash-stat-text {
+    min-width: 0;
+}
+
+.dash-stat .cs-stat-value,
+.dash-stat .cs-stat-label {
+    overflow-wrap: anywhere;
+}
+
+.dash-stat .cs-icon-circle {
+    flex-shrink: 0;
+}
+
+@container (max-width: 199px) {
+    .dash-stat-inner {
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+    }
+}
+
+@container (min-width: 320px) {
+    .dash-stat-inner {
+        justify-content: center;
+        gap: 18px;
+    }
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.dash-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Latest reports ----------------------------------------------------------- */
+
+.dash-report-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px 12px;
+}
+
+.dash-report-list li + li {
+    border-top: 1px solid var(--cs-border);
+}
+
+.dash-report-list a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 12px;
+    border-radius: var(--cs-radius);
+    color: inherit;
+    text-decoration: none;
+}
+
+.dash-report-list a:hover {
+    background: var(--cs-primary-softer);
+}
+
+.dash-report-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-report-text strong {
+    color: var(--cs-navy);
+}
+
+.dash-report-text span {
+    color: var(--cs-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-report-text small {
+    font-size: 14px;
+    color: var(--cs-subtle);
+}
+
+/* Categories --------------------------------------------------------------- */
+
+.dash-category-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dash-category-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.dash-category-row span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.dash-category-row span i {
+    color: var(--cs-primary);
+}
+
+.dash-category-row strong {
+    color: var(--cs-navy);
+}
+
+.dash-category-row small {
+    color: var(--cs-subtle);
+    font-weight: 500;
+}
+
+.dash-bar {
+    height: 10px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-primary-soft);
+    overflow: hidden;
+}
+
+.dash-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cs-primary);
+}
+
+/* Map ---------------------------------------------------------------------- */
+
+.dash-map-wrap {
+    padding: 16px;
+}
+
+.dash-map {
+    height: 280px;
+    border-radius: var(--cs-radius);
+    overflow: hidden;
+    background: var(--cs-surface-alt);
+}
+
+.dash-map.is-unavailable,
+.heatmap-map.is-unavailable {
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: var(--cs-muted);
+    text-align: center;
+}
+
+.dash-map-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--cs-subtle);
+}
+
+/* "Open Full Map": the dashboard map full screen, above the menu and top bar,
+   below the details panel, dialogs and messages. */
+.dash-map-wrap.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background: var(--cs-surface, #fff);
+}
+
+.dash-map-wrap.is-fullscreen .dash-map {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.dash-map-close {
+    position: absolute;
+    top: 26px;
+    right: 26px;
+    z-index: 1; /* above the map (its layers stay inside the map box) */
+    box-shadow: var(--cs-shadow, 0 2px 8px rgba(15, 30, 70, 0.15));
+}
+
+body.dash-map-open {
+    overflow: hidden;
+}
+
+.dash-map-gradient {
+    flex: 1;
+    height: 10px;
+    border-radius: var(--cs-radius-pill);
+    background: linear-gradient(90deg, #00c853, #ffff00, #ff9800, #ff5722, #ff0000);
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+    /* Two wide cards, then three: no lonely card on its own row. */
+    .dash-stats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .dash-stats .dash-stat {
+        grid-column: span 2;
+    }
+
+    .dash-stats .dash-stat:nth-child(-n + 2) {
+        grid-column: span 3;
+    }
+}
+
+@media (max-width: 1280px) {
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 860px) {
+    .dash-side {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-cta {
+        flex-wrap: wrap;
+    }
+
+    .dash-cta-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .dash-mascot {
+        width: 150px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 34px;
+    }
+
+    .dash-greeting {
+        font-size: 18px;
+    }
+
+    /* Phones: "Total Reports" across the top, then two by two. */
+    .dash-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-stats .dash-stat,
+    .dash-stats .dash-stat:nth-child(-n + 2) {
+        grid-column: span 1;
+    }
+
+    .dash-stats .dash-stat:first-child {
+        grid-column: span 2;
+    }
+
+    /* Undo the general phone rule for stat tiles (column, left-aligned):
+       the inner box decides the layout from the card's width. */
+    .dash-stats .dash-stat {
+        flex-direction: row;
+        align-items: stretch;
+        padding: 16px 12px;
+    }
+
+    .dash-stat .cs-stat-value {
+        font-size: 26px;
+    }
+
+    .dash-stat .cs-stat-label {
+        font-size: 15px;
+    }
+
+    .dash-cta {
+        padding: 20px;
+    }
+
+    .dash-cta-icon {
+        display: none;
+    }
+
+    .dash-report-list a {
+        flex-wrap: wrap;
+    }
+
+    .dash-report-text {
+        flex: 1 1 calc(100% - 62px);
+    }
+
+    .dash-report-text span {
+        white-space: normal;
+    }
+
+    .dash-report-list .cs-badge {
+        margin-left: 62px;
+    }
+}
+
+/* Phones: name and mascot side by side, the long sentence below uses the full width. */
+@media (max-width: 640px) {
+    .dash-welcome {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 12px;
+    }
+
+    .dash-welcome-text {
+        display: contents;
+    }
+
+    .dash-welcome .cs-location-chip {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    /* Greeting and name stay together, centred beside the mascot. */
+    .dash-greeting {
+        grid-column: 1;
+        align-self: end;
+    }
+
+    .dash-welcome h1 {
+        grid-column: 1;
+        align-self: start;
+    }
+
+    .dash-mascot {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+        align-self: center;
+        width: 110px;
+    }
+
+    .dash-subtitle {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+    }
+}
+
+.dash-section-note {
+    margin: -8px 0 14px;
+    color: var(--cs-subtle);
+    font-size: 15px;
+}
+
+.dash-cta-link {
+    color: inherit;
+    font-weight: 700;
+}
+
+.dash-stat-note {
+    font-size: 13px;
+}

@@ -1,0 +1,1226 @@
+/* ==========================================================================
+   CitiSense Admin — Reports page (simple list with Accept / Reject)
+   Builds on citisense.css.
+   ========================================================================== */
+
+/* Tabs --------------------------------------------------------------------- */
+
+.rp-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--cs-border);
+}
+
+.rp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 16px;
+    border-bottom: 3px solid transparent;
+    color: var(--cs-muted);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.rp-tab:hover {
+    color: var(--cs-navy);
+}
+
+.rp-tab.is-active {
+    border-bottom-color: var(--cs-primary);
+    color: var(--cs-primary);
+}
+
+.rp-tab-count {
+    min-width: 28px;
+    padding: 2px 9px;
+    border-radius: var(--cs-radius-pill);
+    background: #eef2f7;
+    color: var(--cs-muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.rp-tab.is-active .rp-tab-count {
+    background: var(--cs-primary);
+    color: #fff;
+}
+
+.rp-tab-overdue .rp-tab-count {
+    background: var(--cs-overdue-bg);
+    color: var(--cs-overdue-text);
+}
+
+/* Search ------------------------------------------------------------------- */
+
+.rp-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--cs-border);
+    background: var(--cs-surface-alt);
+}
+
+.rp-search-input {
+    flex: 1 1 320px;
+}
+
+.rp-search-type {
+    flex: 0 1 230px;
+}
+
+.rp-search-row {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 220px)) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.rp-search-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.rp-filter-note {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--cs-muted);
+}
+
+.rp-filter-note i {
+    color: var(--cs-primary);
+}
+
+/* List --------------------------------------------------------------------- */
+
+.rp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rp-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--cs-border);
+}
+
+.rp-item:last-child {
+    border-bottom: 0;
+}
+
+.rp-item.is-pending { box-shadow: inset 4px 0 0 var(--cs-pending); }
+.rp-item.is-overdue { box-shadow: inset 4px 0 0 var(--cs-overdue); }
+
+.rp-thumb {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--cs-radius);
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary);
+    font-size: 26px;
+}
+
+.rp-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rp-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 4px;
+}
+
+.rp-title-row h2 {
+    font-size: 18px;
+}
+
+.rp-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--cs-text);
+}
+
+.rp-line i {
+    margin-top: 2px;
+    color: var(--cs-primary);
+}
+
+.rp-meta {
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--cs-subtle);
+}
+
+.rp-repeat {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--cs-muted);
+}
+
+.rp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.rp-actions .cs-btn {
+    min-width: 96px;
+}
+
+.rp-page-label {
+    padding: 0 8px;
+    color: var(--cs-muted);
+}
+
+/* Details drawer ----------------------------------------------------------- */
+
+.rp-details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rp-details-head h3 {
+    margin: 10px 0 6px;
+    font-size: 24px;
+}
+
+.rp-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--cs-radius-lg);
+    background: #0f172a;
+}
+
+.rp-photo img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+.rp-photo-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--cs-radius-pill);
+    background: rgba(15, 30, 70, 0.75);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rp-more-photos {
+    display: flex;
+    gap: 14px;
+    margin-top: -8px;
+}
+
+.rp-no-photo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    border: 1.5px dashed var(--cs-border-strong);
+    border-radius: var(--cs-radius);
+    color: var(--cs-subtle);
+}
+
+.rp-section {
+    padding: 18px;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-lg);
+}
+
+.rp-section h4 {
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.rp-description {
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+/* Report card in View: same layout as the report form in the CitiSense app
+   (numbered sections; map preview under Location). */
+.rp-form-card {
+    overflow: hidden;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: 20px;
+    box-shadow: var(--cs-shadow-sm);
+}
+
+.rp-form-intro {
+    padding: 20px 20px 16px;
+    background: var(--cs-bg);
+    border-bottom: 1px solid var(--cs-border);
+}
+
+.rp-form-intro h3 {
+    margin: 10px 0 4px;
+    color: var(--cs-primary);
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.rp-form-intro p {
+    font-size: 14px;
+}
+
+.rp-form-body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 20px;
+}
+
+.rp-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rp-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--cs-navy);
+    font-size: 17px;
+}
+
+.rp-form-number {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cs-primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Read-only "field", styled like the app's input boxes */
+.rp-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--cs-border);
+    border-radius: 12px;
+    background: var(--cs-surface-alt);
+    color: var(--cs-navy);
+}
+
+.rp-field > i {
+    color: var(--cs-primary);
+    font-size: 20px;
+}
+
+.rp-field.rp-description {
+    display: block;
+}
+
+.rp-form-section .rp-photo,
+.rp-form-section .rp-no-photo {
+    border-radius: 16px;
+}
+
+.rp-map {
+    height: 190px;
+    overflow: hidden;
+    border: 1px solid var(--cs-border);
+    border-radius: 12px;
+    background: var(--cs-surface-alt);
+}
+
+.rp-map-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: auto;
+    min-height: 70px;
+    padding: 14px;
+    color: var(--cs-subtle);
+    font-size: 14px;
+    text-align: center;
+}
+
+.rp-map-pin {
+    color: var(--cs-primary);
+    font-size: 40px;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(15, 30, 70, 0.3);
+}
+
+.rp-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rp-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+}
+
+.rp-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.rp-row dt {
+    color: var(--cs-subtle);
+}
+
+.rp-row dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+.rp-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rp-timeline-row {
+    display: flex;
+    gap: 10px;
+}
+
+.rp-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rp-history li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 0 10px 16px;
+    border-left: 3px solid var(--cs-primary-soft);
+}
+
+.rp-history li span:not(.cs-badge) {
+    font-size: 14px;
+    color: var(--cs-subtle);
+}
+
+.rp-history li p {
+    color: var(--cs-muted);
+    font-style: italic;
+}
+
+.rp-link-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cs-primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.rp-drawer-actions {
+    display: flex;
+    flex-wrap: wrap; /* two rows on small phones instead of cutting a button off */
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--cs-surface);
+    border-top: 1px solid var(--cs-border);
+}
+
+.rp-drawer-actions .cs-btn {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+/* Reject reasons ----------------------------------------------------------- */
+
+.rp-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.rp-reasons legend {
+    margin-bottom: 8px;
+}
+
+.rp-reason {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--cs-border);
+    border-radius: var(--cs-radius);
+    cursor: pointer;
+}
+
+.rp-reason input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--cs-danger);
+}
+
+.rp-reason:has(input:checked) {
+    border-color: var(--cs-danger);
+    background: #fff5f5;
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .rp-search-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rp-search-buttons {
+        grid-column: 1 / -1;
+    }
+
+    .rp-item {
+        flex-wrap: wrap;
+    }
+
+    .rp-actions {
+        width: 100%;
+        justify-content: flex-start;
+        padding-left: 90px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Phones: every tab visible (3 × 2), none hidden off-screen. */
+    .rp-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px;
+        overflow: visible;
+    }
+
+    .rp-tab {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        overflow-wrap: normal;
+        min-width: 0;
+        min-height: 52px;
+        padding: 4px 4px;
+        border: 1px solid var(--cs-border);
+        border-radius: var(--cs-radius-sm);
+        font-size: 14px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .rp-tab > i {
+        display: none;
+    }
+
+    .rp-tab.is-active {
+        border-color: var(--cs-primary);
+        background: var(--cs-primary-softer);
+    }
+
+    .rp-tab-count {
+        min-width: 24px;
+        padding: 1px 7px;
+        font-size: 13px;
+    }
+
+    .rp-search {
+        padding: 14px;
+    }
+
+    .rp-search-type {
+        flex: 1 1 100%;
+    }
+
+    .rp-search-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rp-search-row .cs-field:nth-child(3),
+    .rp-search-buttons {
+        grid-column: 1 / -1;
+    }
+
+    .rp-search-buttons .cs-btn {
+        flex: 1;
+    }
+
+    .rp-item {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px 14px;
+    }
+
+    .rp-thumb {
+        width: 56px;
+        height: 56px;
+    }
+
+    .rp-main {
+        flex-basis: calc(100% - 68px);
+    }
+
+    .rp-actions {
+        padding-left: 0;
+    }
+
+    .rp-actions .cs-btn {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .rp-row {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .rp-row dd {
+        text-align: left;
+    }
+
+    .rp-timeline-row {
+        flex-wrap: wrap;
+    }
+
+    .rp-timeline-row .cs-btn {
+        width: 100%;
+    }
+}
+
+/* Change-status dialog ----------------------------------------------------- */
+
+.rp-status-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.rp-status-options legend {
+    margin-bottom: 8px;
+}
+
+.rp-status-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--cs-border);
+    border-radius: var(--cs-radius);
+    cursor: pointer;
+}
+
+.rp-status-option input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: var(--cs-primary);
+}
+
+.rp-status-option strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cs-navy);
+}
+
+.rp-status-option small {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--cs-muted);
+}
+
+.rp-status-option.is-resolved strong i { color: var(--cs-resolved); }
+.rp-status-option.is-rejected strong i { color: var(--cs-danger); }
+.rp-status-option.is-pending strong i { color: var(--cs-pending); }
+
+.rp-status-option:has(input:checked) {
+    border-color: var(--cs-primary);
+    background: var(--cs-primary-softer);
+}
+
+.rp-status-option.is-rejected:has(input:checked) {
+    border-color: var(--cs-danger);
+    background: #fff5f5;
+}
+
+.rp-status-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rp-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rp-chip {
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--cs-border);
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-surface);
+    color: var(--cs-text);
+    font-size: 14px;
+    text-align: left;
+}
+
+.rp-chip:hover {
+    border-color: var(--cs-danger);
+    color: var(--cs-danger);
+}
+
+/* Possible duplicate tag -------------------------------------------------- */
+
+.rp-dup-tag {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 5px 6px 5px 12px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-pending-bg);
+    color: var(--cs-pending-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rp-dup-review {
+    padding: 2px 10px;
+    border-radius: var(--cs-radius-pill);
+    background: #fff;
+    color: var(--cs-pending-text);
+}
+
+.rp-dup-tag:hover .rp-dup-review {
+    background: var(--cs-pending-text);
+    color: #fff;
+}
+
+.rp-message-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.rp-message-box h4 {
+    margin-bottom: 2px;
+}
+
+/* Phones: the photo sits beside the title only; details and buttons use the
+   full width, so every left edge lines up. */
+@media (max-width: 640px) {
+    .rp-item {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+    }
+
+    .rp-main {
+        display: contents;
+    }
+
+    .rp-thumb {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .rp-title-row {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .rp-main > :not(.rp-title-row),
+    .rp-actions {
+        grid-column: 1 / -1;
+        margin-top: 0;
+    }
+
+    .rp-dup-tag {
+        justify-self: start;
+    }
+}
+
+@media (max-width: 640px) {
+    /* The duplicate note wraps as normal text (icon stays at the start). */
+    .rp-dup-tag {
+        display: block;
+        padding: 8px 12px;
+        border-radius: 14px;
+        line-height: 1.45;
+    }
+
+    .rp-dup-tag > i {
+        margin-right: 4px;
+    }
+
+    .rp-dup-review {
+        display: inline-block;
+        margin-left: 4px;
+    }
+}
+
+@media (max-width: 380px) {
+    /* Accept / Reject / View fit on small phones */
+    .rp-actions {
+        gap: 6px;
+    }
+
+    .rp-actions .cs-btn {
+        padding: 0 6px;
+        gap: 4px;
+    }
+}
+
+/* Duplicate reports inside the main report's View */
+.rp-linked-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rp-linked-list li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--cs-border);
+    border-radius: 12px;
+    background: var(--cs-surface-alt);
+}
+
+.rp-linked-thumb {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary);
+    object-fit: cover;
+    font-size: 20px;
+}
+
+.rp-linked-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: var(--cs-muted);
+}
+
+.rp-linked-text strong {
+    color: var(--cs-navy);
+    font-size: 15px;
+}
+
+.rp-linked-text span {
+    overflow-wrap: anywhere;
+}
+
+.rp-linked-list .cs-badge {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.rp-linked-list .cs-btn {
+    grid-column: 2 / -1;
+    justify-self: start;
+}
+
+@media (min-width: 520px) {
+    .rp-linked-list li {
+        grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    }
+
+    .rp-linked-list .cs-btn {
+        grid-column: 4;
+        grid-row: 1;
+    }
+}
+
+/* Resident feedback (after a report is resolved) */
+.rp-feedback-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding: 3px 10px;
+    border-radius: var(--cs-radius-pill);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rp-feedback-tag.is-yes {
+    background: var(--cs-resolved-bg);
+    color: var(--cs-resolved-text);
+}
+
+.rp-feedback-tag.is-no {
+    background: var(--cs-overdue-bg);
+    color: var(--cs-overdue-text);
+}
+
+.rp-feedback.is-not-fixed {
+    border-color: var(--cs-overdue);
+}
+
+.rp-feedback-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+}
+
+.rp-feedback-fixed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+}
+
+.rp-feedback-fixed.is-yes {
+    color: var(--cs-resolved-text);
+}
+
+.rp-feedback-fixed.is-no {
+    color: var(--cs-overdue-text);
+}
+
+.rp-feedback-stars {
+    color: #f59e0b;
+    font-size: 19px;
+    letter-spacing: 2px;
+}
+
+.rp-feedback-stars b {
+    color: var(--cs-muted);
+    font-size: 15px;
+    letter-spacing: 0;
+}
+
+.rp-feedback-comment {
+    margin: 10px 0 6px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--cs-primary);
+    border-radius: 0 var(--cs-radius-sm) var(--cs-radius-sm) 0;
+    background: var(--cs-surface-alt);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .rp-feedback-tag {
+        justify-self: start;
+    }
+}
+
+/* ==========================================================================
+   Main / suggested main / confirmed duplicate labels (Nov 2026)
+   ========================================================================== */
+
+.rp-role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--cs-radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.rp-role-tag.is-main {
+    background: var(--cs-primary);
+    color: #fff;
+}
+
+.rp-role-tag.is-suggested {
+    background: var(--cs-primary-softer);
+    border-color: var(--cs-primary);
+    border-style: dashed;
+    color: var(--cs-primary-hover);
+}
+
+.rp-role-tag.is-duplicate {
+    background: var(--cs-surface-alt);
+    border-color: var(--cs-border-strong);
+    color: var(--cs-muted);
+}
+
+.rp-form-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* "N confirmed duplicates … see them in View" (a button that opens View). */
+.rp-linked-count {
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    color: var(--cs-primary-hover);
+    cursor: pointer;
+}
+
+.rp-linked-count:hover {
+    text-decoration: underline;
+}
+
+.rp-linked-count:focus-visible {
+    outline: none;
+    box-shadow: var(--cs-focus);
+    border-radius: 4px;
+}
+
+/* Loading a report that is not on this page. */
+.rp-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 48px 16px;
+    color: var(--cs-muted);
+}
+
+.rp-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--cs-primary-soft);
+    border-top-color: var(--cs-primary);
+    border-radius: 50%;
+    animation: rp-spin 0.8s linear infinite;
+}
+
+@keyframes rp-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rp-spinner { animation-duration: 2.4s; }
+}
+
+/* A confirmed duplicate's expected completion date: read-only, from its main report. */
+.rp-inherited-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    color: var(--cs-navy);
+    font-size: 17px;
+}
+
+.rp-inherited-date i {
+    color: var(--cs-primary);
+}
+
+/* "Compare them side by side" (possible duplicates): one column per chosen
+   report. Columns keep a readable width; with many reports the row scrolls
+   sideways instead of squeezing them. */
+.rp-compare .cs-modal-dialog {
+    width: min(1200px, 100%);
+}
+
+.rp-compare-pick {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+.rp-compare-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.rp-compare-choice-label {
+    flex-basis: 100%;
+    font-size: 14px;
+    color: var(--cs-subtle);
+}
+
+.rp-compare-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-surface, #fff);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rp-compare-choice:has(input:checked) {
+    border-color: var(--cs-primary);
+    background: var(--cs-primary-soft);
+}
+
+.rp-compare-columns {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    overscroll-behavior-x: contain;
+}
+
+.rp-compare-column {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-lg);
+    background: var(--cs-surface, #fff);
+}
+
+.rp-compare-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.rp-compare-head strong {
+    margin-right: auto;
+}
+
+.rp-compare-photo img {
+    height: 180px;
+    max-height: none;
+}
+
+.rp-no-photo.rp-compare-photo {
+    min-height: 120px;
+}
+
+.rp-compare-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.rp-compare-fact dt {
+    font-size: 13px;
+    color: var(--cs-subtle);
+}
+
+.rp-compare-fact dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.rp-compare-column > .cs-btn {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.rp-compare-empty {
+    align-self: center;
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .rp-compare-column {
+        flex-basis: 250px;
+    }
+}

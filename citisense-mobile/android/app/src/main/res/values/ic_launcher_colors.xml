@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Outer ring colour of the CitiSense badge. -->
+    <color name="ic_launcher_background">#0052D5</color>
+    <!-- Tint of the CitiSense notification icon. -->
+    <color name="citisense_notification_color">#0052D5</color>
+</resources>

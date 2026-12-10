@@ -1,0 +1,330 @@
+/* ==========================================================================
+   CitiSense Admin — Issue Map (heatmap.php)
+   ========================================================================== */
+
+.heatmap-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+}
+
+.heatmap-map-wrap {
+    padding: 16px 16px 0;
+}
+
+.heatmap-map {
+    height: 560px;
+    border-radius: var(--cs-radius);
+    overflow: hidden;
+    background: var(--cs-surface-alt);
+}
+
+.heatmap-map.is-unavailable {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--cs-muted);
+    text-align: center;
+}
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 16px 24px 20px;
+}
+
+.heatmap-legend ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.heatmap-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cs-muted);
+}
+
+.legend-swatch {
+    width: 22px;
+    height: 14px;
+    border-radius: 4px;
+}
+
+.legend-swatch.very-low { background: #00c853; }
+.legend-swatch.low { background: #ffff00; border: 1px solid #e5d800; }
+.legend-swatch.moderate { background: #ff9800; }
+.legend-swatch.high { background: #ff0000; }
+
+/* Places list */
+
+.heatmap-place-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px 16px 16px;
+}
+
+.heatmap-place-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+}
+
+.heatmap-place-list li + li {
+    border-top: 1px solid var(--cs-border);
+}
+
+.heatmap-rank {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary);
+    font-weight: 700;
+}
+
+.heatmap-place-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.heatmap-place-text strong {
+    color: var(--cs-navy);
+    line-height: 1.3;
+}
+
+.heatmap-place-text > span {
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--cs-subtle);
+}
+
+.heatmap-open {
+    color: var(--cs-overdue-text);
+    font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+    .heatmap-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .heatmap-map {
+        height: 460px;
+    }
+}
+
+@media (max-width: 640px) {
+    .heatmap-map {
+        height: 360px;
+    }
+
+    .heatmap-legend {
+        padding: 14px 18px 18px;
+    }
+}
+
+/* Hotspot tooltip: total reports and the count per category */
+.leaflet-tooltip.hm-tip-wrap {
+    padding: 0;
+    border: 1px solid var(--cs-border);
+    border-radius: 12px;
+    background: var(--cs-surface);
+    box-shadow: 0 10px 28px rgba(15, 30, 70, 0.18);
+    color: var(--cs-text);
+    white-space: normal;
+}
+
+.hm-tip {
+    min-width: 180px;
+    max-width: min(280px, 70vw);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.hm-tip-title {
+    display: block;
+    color: var(--cs-navy);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.hm-tip-total {
+    display: block;
+    margin: 2px 0 6px;
+    color: var(--cs-primary);
+    font-weight: 700;
+}
+
+.hm-tip ul {
+    margin: 0;
+    padding: 6px 0 0;
+    border-top: 1px solid var(--cs-border);
+    list-style: none;
+}
+
+.hm-tip li {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    color: var(--cs-muted);
+}
+
+.hm-tip li b {
+    color: var(--cs-text);
+}
+
+/* Hover area for a group of reports within 60 m: invisible on the map,
+   it only opens the tooltip (mouse hover, tap, or keyboard focus). */
+.hm-hotspot {
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hm-hotspot:focus-visible {
+    outline: 3px solid var(--cs-primary);
+    outline-offset: 2px;
+}
+
+.heatmap-nearby {
+    display: block;
+    font-size: 13px;
+    color: var(--cs-subtle);
+}
+
+.heatmap-place-text strong {
+    overflow-wrap: anywhere;
+}
+
+/* "View": every report counted for a place */
+.hm-place-dialog {
+    width: min(640px, 100%);
+}
+
+.hm-place-dialog .cs-modal-header h2 {
+    overflow-wrap: anywhere;
+}
+
+.hm-place-dialog .cs-modal-body {
+    max-height: min(62vh, 560px);
+    overflow-y: auto;
+}
+
+.hm-place-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hm-place-filter {
+    min-height: 40px;
+    padding: 6px 16px;
+    border: 1px solid var(--cs-border-strong);
+    border-radius: var(--cs-radius-pill);
+    background: var(--cs-surface);
+    color: var(--cs-muted);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hm-place-filter.is-active {
+    border-color: var(--cs-primary);
+    background: var(--cs-primary-soft);
+    color: var(--cs-primary-hover);
+}
+
+.hm-place-filter:focus-visible {
+    outline: none;
+    box-shadow: var(--cs-focus);
+}
+
+.hm-place-reports {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hm-place-report {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.hm-place-report + .hm-place-report {
+    border-top: 1px solid var(--cs-border);
+}
+
+.hm-place-report-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    color: var(--cs-subtle);
+}
+
+.hm-place-report-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--cs-navy);
+}
+
+.hm-place-report-address {
+    overflow-wrap: anywhere;
+}
+
+.hm-place-report-dup {
+    font-size: 14px;
+    color: var(--cs-primary-hover);
+}
+
+.hm-place-empty {
+    padding: 16px 0;
+    color: var(--cs-muted);
+}
+
+@media (max-width: 480px) {
+    .hm-place-report {
+        flex-wrap: wrap;
+    }
+
+    .hm-place-report .cs-btn {
+        width: 100%;
+    }
+}
+
+.hm-tip-hint {
+    display: block;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--cs-border);
+    color: var(--cs-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.leaflet-tooltip.hm-tip-wrap.hm-tip-shifted::before {
+    display: none;
+}
