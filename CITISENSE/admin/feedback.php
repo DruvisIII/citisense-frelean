@@ -67,7 +67,7 @@ include __DIR__ . "/partial/head.php";
         <?php endforeach; ?>
     </section>
 
-    <section class="cs-card fb-card">
+    <section class="cs-card fb-card" data-keep-place>
         <nav class="fb-filters" aria-label="Show feedback">
             <?php foreach (["all" => "All", "not_fixed" => "Not fixed", "fixed" => "Fixed"] as $key => $label): ?>
                 <a href="<?= csEscape(csUrl("feedback.php", ["filter" => $key !== "all" ? $key : ""])) ?>"

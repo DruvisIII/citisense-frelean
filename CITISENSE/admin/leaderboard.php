@@ -247,7 +247,7 @@ include __DIR__ . "/partial/head.php";
         </section>
     <?php endif; ?>
 
-    <section class="cs-card lb-main">
+    <section class="cs-card lb-main" data-keep-place>
         <nav class="users-tabs" aria-label="Leaderboard lists">
             <a href="<?= csEscape(csUrl("leaderboard.php")) ?>"
                class="users-tab<?= $view === "rankings" ? " is-active" : "" ?>"<?= $view === "rankings" ? ' aria-current="page"' : "" ?>>
@@ -447,47 +447,5 @@ include __DIR__ . "/partial/head.php";
 
 <?php include __DIR__ . "/partial/scripts.php"; ?>
 <?php include __DIR__ . "/partial/report_drawer_scripts.php"; ?>
-<script>
-/*
- * Tabs, search, Clear and page buttons load the page again. Keep the
- * Rankings / Points History box where it was on the screen instead of
- * jumping back to the top. The box's distance from the top of the window
- * is remembered (not the page scroll), so it also lands right when the
- * pictures above it finish loading later.
- */
-(function () {
-    "use strict";
-    const KEY = "csLeaderboardListTop";
-    const box = document.querySelector(".lb-main");
-    if (!box) return;
-
-    function remember() {
-        try {
-            sessionStorage.setItem(KEY, String(box.getBoundingClientRect().top));
-        } catch (error) { /* private mode: just scroll to the top as before */ }
-    }
-
-    box.addEventListener("click", (event) => {
-        if (event.target.closest(".users-tabs a, .cs-pagination a, .users-search a")) remember();
-    });
-    box.addEventListener("submit", remember);
-
-    let saved = null;
-    try {
-        saved = sessionStorage.getItem(KEY);
-        sessionStorage.removeItem(KEY);
-    } catch (error) {
-        saved = null;
-    }
-    if (saved === null || !isFinite(Number(saved))) return;
-
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    function restore() {
-        window.scrollTo(0, window.scrollY + box.getBoundingClientRect().top - Number(saved));
-    }
-    restore();
-    window.addEventListener("load", restore, { once: true });
-})();
-</script>
 </body>
 </html>

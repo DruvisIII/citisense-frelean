@@ -504,7 +504,7 @@ include __DIR__ . "/partial/head.php";
         </div>
     </section>
 
-    <section class="cs-card lb-main rw-main">
+    <section class="cs-card lb-main rw-main" data-keep-place>
         <nav class="users-tabs" aria-label="Reward lists">
             <a href="rewards.php"
                class="users-tab<?= $view === "rewards" ? " is-active" : "" ?>"<?= $view === "rewards" ? ' aria-current="page"' : "" ?>>

@@ -21,6 +21,7 @@
 </div>
 
 <script src="../js/citisense.js?v=<?= $csAssetVersion ?? "2.0" ?>"></script>
+<script src="../js/keep-place.js?v=<?= $csAssetVersion ?? "2.0" ?>"></script>
 <?php if (isset($navReportCounts) && is_array($navReportCounts)): ?>
 <!-- Report counts when the page was made; js/report-live.js keeps them up to date. -->
 <script type="application/json" id="csReportCounts"><?= json_encode($navReportCounts, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

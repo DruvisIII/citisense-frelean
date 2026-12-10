@@ -334,7 +334,7 @@ include __DIR__ . "/partial/head.php";
         </div>
     </header>
 
-    <section class="cs-card rp-card">
+    <section class="cs-card rp-card" data-keep-place>
 
         <!-- STATUS TABS -->
         <nav class="rp-tabs" aria-label="Show reports by status">

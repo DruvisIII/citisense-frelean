@@ -194,7 +194,7 @@ include __DIR__ . "/partial/head.php";
         </div>
     <?php endif; ?>
 
-    <section class="cs-card">
+    <section class="cs-card" data-keep-place>
         <nav class="users-tabs" aria-label="Lists of residents">
             <a href="<?= csEscape(csUrl("users.php", ["search" => $search])) ?>"
                class="users-tab<?= $view === "residents" ? " is-active" : "" ?>"<?= $view === "residents" ? ' aria-current="page"' : "" ?>>
