@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.citisense.frelean"
+    namespace = "com.example.citisense"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
 }
 
     defaultConfig {
-        applicationId = "com.example.citisense"
+        applicationId = "com.citisense.frelean"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

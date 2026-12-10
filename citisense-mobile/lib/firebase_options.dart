@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCH97B3gIKk6Ky-D_oUyRBeWvpV6CyQs2U',
-    appId: '1:271018045611:android:463bd2519fc0b25f9107ee',
+    appId: '1:271018045611:android:8f7154234fc2cd489107ee',
     messagingSenderId: '271018045611',
     projectId: 'citisense-frelean',
     storageBucket: 'citisense-frelean.firebasestorage.app',
