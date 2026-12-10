@@ -65,8 +65,12 @@ or if the target already has tables.
 ### 3.1 Copy the original database's public address (read only)
 
 1. Open the **original** project → its **MySQL** service → **Variables** tab.
-2. Find **`MYSQL_PUBLIC_URL`**, click the eye icon, and copy the value
-   (it looks like `mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway`).
+2. Find **`MYSQL_PUBLIC_URL`** (not `MYSQL_URL`), click the eye icon, and
+   copy the value. It must look like
+   `mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway`: the part after `@`
+   ends in **`.proxy.rlwy.net`** and has a port number. If it says
+   `mysql.railway.internal`, you copied `MYSQL_URL`: that private address
+   only works inside the original project.
 3. Leave the original project. Don't change anything there.
 
 > If there is **no `MYSQL_PUBLIC_URL`**, the original database has public
@@ -94,8 +98,12 @@ or if the target already has tables.
 
    `${{MySQL.MYSQL_URL}}` is the **new** database (Railway fills it in; it
    can only point to a service inside this new project).
-4. Click **Deploy** (or **Redeploy**). Open **Deployments → View logs**.
-5. Wait for these lines at the end:
+   Paste the source value as plain text; do not use a `${{…}}` reference for
+   it.
+4. **Settings → Deploy → Restart Policy: Never**, so a failed run stops
+   instead of retrying again and again.
+5. Click **Deploy** (or **Redeploy**). Open **Deployments → View logs**.
+6. Wait for these lines at the end:
 
    ```
    [db-copy] All N rows and every table, index, key, view, trigger and routine match.
@@ -105,7 +113,7 @@ or if the target already has tables.
    The service then shows **Completed** (it does not keep running).
    If you see `ERROR`, read the message: nothing was written to the
    original in any case. Fix the variable it names and redeploy.
-6. **Delete the `db-copy` service** (Settings → Danger → Delete service).
+7. **Delete the `db-copy` service** (Settings → Danger → Delete service).
    This also removes the original database's address from the new project.
 
 What the copy changes **in the new database only**: it empties
@@ -290,7 +298,7 @@ fully, just without push notifications.
 
 | Problem | Fix |
 | --- | --- |
-| `db-copy`: `Cannot connect to the ORIGINAL database` | `SOURCE_DATABASE_URL` must be the original's `MYSQL_PUBLIC_URL` (not `MYSQL_URL`). |
+| `db-copy`: `Cannot connect to the ORIGINAL database`, `Access denied`, or `private address mysql.railway.internal` | `SOURCE_DATABASE_URL` must be the original's `MYSQL_PUBLIC_URL` (host ends in `.proxy.rlwy.net`), not `MYSQL_URL`. |
 | `db-copy`: `already has N tables` | The new database was already filled. Nothing to do; or, to start over, delete and re-add the new `MySQL` service. |
 | `Database connection failed.` on admin/api | Check the five `DB_*` variables and that the database service is named `MySQL`. |
 | Report photos don't show in the admin | `CS_MEDIA_FALLBACK_URL` must be the new API address ending in `/`. |

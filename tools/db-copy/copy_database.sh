@@ -84,6 +84,15 @@ if [[ -n "${TARGET_DATABASE_URL:-}" ]]; then parse_url DST "$TARGET_DATABASE_URL
 
 [[ "$DST_DB" =~ ^[A-Za-z0-9_]+$ ]] || fail "Target database name may only contain letters, digits and _."
 
+# A *.railway.internal address only works inside its own Railway project.
+# Here it would point to THIS (new) project's MySQL, not to the original.
+if [[ "$SRC_HOST" == *.railway.internal ]]; then
+  fail "SOURCE_DATABASE_URL uses the private address $SRC_HOST, which in this project means the NEW database, not the original. In the ORIGINAL project's MySQL service → Variables, copy MYSQL_PUBLIC_URL (host ends in .proxy.rlwy.net), not MYSQL_URL."
+fi
+if [[ "$SRC_HOST:$SRC_PORT" == "$DST_HOST:$DST_PORT" ]]; then
+  fail "SOURCE_DATABASE_URL and TARGET_DATABASE_URL point to the same server ($SRC_HOST:$SRC_PORT). SOURCE must be the ORIGINAL database's MYSQL_PUBLIC_URL."
+fi
+
 WORK="${WORK_DIR:-$(mktemp -d)}"
 DUMP="$WORK/citisense_copy.sql"
 trap 'rm -f "$DUMP" "$DUMP.tmp"' EXIT
