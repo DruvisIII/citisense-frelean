@@ -626,7 +626,8 @@ class _PodiumPlace extends StatelessWidget {
 // HEADER PARTS
 // ============================================================
 
-/// The thumbs-up mascot with a gold trophy beside it.
+/// The mascot with a gold trophy beside it. It cheers (two jumps, then
+/// excited stomps) each time the page opens, then rests on a thumbs-up.
 class _TrophyMascot extends StatelessWidget {
   const _TrophyMascot();
 
@@ -636,7 +637,7 @@ class _TrophyMascot extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         const Positioned.fill(
-          child: CitiMascot(pose: MascotPose.thumbsUp, backdrop: true),
+          child: CitiMascot(pose: MascotPose.cheer, backdrop: true),
         ),
         Positioned(
           top: 6,

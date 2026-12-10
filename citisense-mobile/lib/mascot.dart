@@ -18,6 +18,10 @@ import 'package:flutter/material.dart';
 //   peek         Peeks out from behind a button and hides (loops).
 //   sidePeek     Peeks from behind the left edge of a card. Static.
 //   sidePeekHappy  Same, with a happy face (selected card).
+//   cheer        Leaderboard. Plays once when the page opens: two
+//                jumps with both hands up, then stomps its feet with
+//                both hands over its mouth, then a thumbs-up (same
+//                still look as thumbsUp).
 // ============================================================
 
 enum MascotPose {
@@ -31,6 +35,7 @@ enum MascotPose {
   peek,
   sidePeek,
   sidePeekHappy,
+  cheer,
 }
 
 class CitiMascot extends StatefulWidget {
@@ -50,7 +55,8 @@ class CitiMascot extends StatefulWidget {
   /// Draws a community scene (sky, clouds, buildings, trees) behind it.
   final bool backdrop;
 
-  /// For [MascotPose.wave]: change this number to play the wave again.
+  /// For [MascotPose.wave] and [MascotPose.cheer]: change this number to
+  /// play the animation again.
   final int playToken;
 
   @override
@@ -78,6 +84,7 @@ class _CitiMascotState extends State<CitiMascot>
           MascotPose.report => 2800,
           MascotPose.camera => 3000,
           MascotPose.peek => 4200,
+          MascotPose.cheer => 3400,
           _ => 1000,
         },
       ),
@@ -86,12 +93,16 @@ class _CitiMascotState extends State<CitiMascot>
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
+  /// Poses that play once (on open, and again when playToken changes).
+  bool get _playsOnce =>
+      widget.pose == MascotPose.wave || widget.pose == MascotPose.cheer;
+
   void _start() {
     if (!mounted) return;
     // Respect the phone's "remove animations" accessibility setting.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
 
-    if (widget.pose == MascotPose.wave) {
+    if (_playsOnce) {
       _controller.forward(from: 0);
     } else if (_loops) {
       _controller.repeat();
@@ -101,8 +112,7 @@ class _CitiMascotState extends State<CitiMascot>
   @override
   void didUpdateWidget(covariant CitiMascot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.pose == MascotPose.wave &&
-        widget.playToken != oldWidget.playToken) {
+    if (_playsOnce && widget.playToken != oldWidget.playToken) {
       _start();
     }
   }
@@ -228,6 +238,11 @@ class _MascotPainter extends CustomPainter {
   double penX = 61;
   double penY = 99.5;
 
+  // Cheer: whole figure lifted (jump) and each foot lifted (stomp).
+  double jumpY = 0;
+  double lFootLift = 0;
+  double rFootLift = 0;
+
   bool skipHands = false;
 
   void drawMascot(int p, double t) {
@@ -250,8 +265,9 @@ class _MascotPainter extends CustomPainter {
 
     setPose(p, t);
 
-    // ---------- shadow (stays on the ground) ----------
-    oval(50, 116, 27 * (2 - squash), 4, fade(0xFF1E3A6E, 0.14));
+    // ---------- shadow (stays on the ground, smaller mid-jump) ----------
+    oval(50, 116, 27 * (2 - squash) * (1 + jumpY / 60), 4,
+        fade(0xFF1E3A6E, 0.14));
 
     drawFigure(p, t);
   }
@@ -259,18 +275,19 @@ class _MascotPainter extends CustomPainter {
   void drawFigure(int p, double t) {
     // Lean (sway) and squash/stretch around the feet.
     save();
+    translate(0, jumpY);
     translate(50, 112);
     rotate(sway);
     scale2(1 + (1 - squash) * 0.6, squash);
     translate(-50, -112);
 
     // ---------- feet + leg outlines ----------
-    oval(39, 111, 9.5, 5.5, cFoot);
-    ovalS(39, 111, 9.5, 5.5, cLine, 1.6);
-    oval(61, 111, 9.5, 5.5, cFoot);
-    ovalS(61, 111, 9.5, 5.5, cLine, 1.6);
-    seg(40.5, 100, 40, 108.5, cLine, 10);
-    seg(59.5, 100, 60, 108.5, cLine, 10);
+    oval(39, 111 - lFootLift, 9.5, 5.5, cFoot);
+    ovalS(39, 111 - lFootLift, 9.5, 5.5, cLine, 1.6);
+    oval(61, 111 - rFootLift, 9.5, 5.5, cFoot);
+    ovalS(61, 111 - rFootLift, 9.5, 5.5, cLine, 1.6);
+    seg(40.5, 100, 40, 108.5 - lFootLift, cLine, 10);
+    seg(59.5, 100, 60, 108.5 - rFootLift, cLine, 10);
 
     // ---------- antenna + fluttering flag ----------
     seg(50, 36, 50, 11, cLine, 6.2);
@@ -295,8 +312,8 @@ class _MascotPainter extends CustomPainter {
     strokeP(body, cLine, 2.4);
 
     // ---------- leg + arm fills (cover the body outline = seamless) ----------
-    seg(40.5, 100, 40, 108.5, cBody, 7);
-    seg(59.5, 100, 60, 108.5, cBody, 7);
+    seg(40.5, 100, 40, 108.5 - lFootLift, cBody, 7);
+    seg(59.5, 100, 60, 108.5 - rFootLift, cBody, 7);
     strokeP(armCurve(lSx, lSy, lEx, lEy, lHx, lHy), bodyAt(lSy), armW);
     strokeP(armCurve(rSx, rSy, rEx, rEy, rHx, rHy), bodyAt(rSy), armW);
     oval(32.5, 52, 4, 8, fade(cWhite, 0.28));
@@ -516,6 +533,9 @@ class _MascotPainter extends CustomPainter {
     waveE = 0;
     flash = 0;
     phoneDy = 0;
+    jumpY = 0;
+    lFootLift = 0;
+    rFootLift = 0;
 
     // ----- WAVE (Home): raise arm, wave from the elbow, lower -----
     if (p == 0) {
@@ -538,6 +558,10 @@ class _MascotPainter extends CustomPainter {
       if (waveE > 0.5 && ((t > 0.40 && t < 0.47) || (t > 0.70 && t < 0.76))) {
         eyes = 2;
       }
+    }
+
+    if (p == 10) {
+      setCheer(t);
     }
 
     // ----- MEGAPHONE (Announcements): static -----
@@ -623,6 +647,81 @@ class _MascotPainter extends CustomPainter {
         mouth = 2;
       }
     }
+  }
+
+  // ----- CHEER (Leaderboard), plays once -----
+  //   0.00-0.08  arms go up
+  //   0.08-0.56  two jumps (crouch, up, land), hands above the head
+  //   0.56-0.64  hands come down the sides to the mouth
+  //   0.64-0.88  stomps (left, right, ...) with hands over the mouth
+  //   0.88-1.00  back to the thumbs-up (t = 0 and t = 1 look the same)
+  void setCheer(double t) {
+    // Elbow x, y and hand x, y of the left arm, then of the right arm.
+    const rest = [13.0, 88.0, 12.0, 99.0, 91.0, 81.0, 92.0, 67.0];
+    const up = [6.0, 50.0, 26.0, 20.0, 94.0, 50.0, 74.0, 20.0];
+    const side = [4.0, 76.0, 14.0, 62.0, 96.0, 76.0, 86.0, 62.0];
+    const cover = [30.0, 92.0, 45.0, 80.0, 70.0, 92.0, 55.0, 80.0];
+
+    List<double> arms = rest;
+    bool restHands = true;
+    if (t < 0.08) {
+      double k = ease(t / 0.08);
+      arms = blendArms(rest, up, k);
+      restHands = k < 0.5;
+    } else if (t < 0.56) {
+      arms = up;
+      restHands = false;
+    } else if (t < 0.60) {
+      // Down past the sides first, so the hands never cross the eyes.
+      arms = blendArms(up, side, ease((t - 0.56) / 0.04));
+      restHands = false;
+    } else if (t < 0.64) {
+      arms = blendArms(side, cover, ease((t - 0.60) / 0.04));
+      restHands = false;
+    } else if (t < 0.88) {
+      arms = cover;
+      restHands = false;
+    } else {
+      double k = ease((t - 0.88) / 0.12);
+      arms = blendArms(cover, rest, k);
+      restHands = k > 0.5;
+    }
+    setLeft(arms[0], arms[1], arms[2], arms[3], restHands ? 0 : 1);
+    setRight(arms[4], arms[5], arms[6], arms[7], restHands ? 2 : 1);
+
+    if (t > 0.04 && t < 0.92) {
+      eyes = 3;
+      mouth = 2;
+      flagPhase = 0.8 + t * math.pi * 2 * 5;
+    }
+
+    // Two jumps.
+    if (t >= 0.08 && t < 0.56) {
+      double u = ((t - 0.08) % 0.24) / 0.24;
+      if (u < 0.15) {
+        squash = 1 - 0.12 * math.sin(math.pi * u / 0.15); // crouch
+      } else if (u < 0.85) {
+        double air = (u - 0.15) / 0.7;
+        jumpY = -14 * math.sin(math.pi * air);
+        squash = 1 + 0.05 * math.cos(math.pi * air); // stretch going up
+      } else {
+        squash = 1 - 0.1 * math.sin(math.pi * (u - 0.85) / 0.15); // land
+      }
+    }
+
+    // Stomping, feet in turn, with a small bounce and wiggle.
+    if (t >= 0.64 && t < 0.88) {
+      double ph = (t - 0.64) / 0.24 * math.pi * 2 * 3;
+      double sn = math.sin(ph);
+      lFootLift = 6 * math.max(0, sn);
+      rFootLift = 6 * math.max(0, -sn);
+      squash = 1 - 0.025 * sn.abs();
+      sway = 0.03 * sn;
+    }
+  }
+
+  List<double> blendArms(List<double> a, List<double> b, double k) {
+    return [for (int i = 0; i < a.length; i++) lerp(a[i], b[i], k)];
   }
 
   void setLeft(double ex, double ey, double hx, double hy, int style) {

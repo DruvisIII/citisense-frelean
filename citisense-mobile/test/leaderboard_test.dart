@@ -7,6 +7,8 @@ import 'package:http/testing.dart';
 
 import 'package:citisense/app_theme.dart';
 import 'package:citisense/leaderboard_page.dart';
+import 'package:citisense/mascot.dart';
+import 'package:citisense/ui_components.dart';
 
 Map<String, dynamic> _leader(int rank, String id, String first, int pts,
         {bool me = false}) =>
@@ -191,6 +193,26 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.byType(LeaderboardPage), findsNothing);
+    }, () => MockClient((_) async => _board()));
+  });
+
+  testWidgets('Mascot cheers once on open; header keeps the usual height', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      final mascot = tester.widget<CitiMascot>(find.byType(CitiMascot));
+      expect(mascot.pose, MascotPose.cheer);
+      // Same height as the header of My Reports, Notifications, Settings.
+      expect(
+        tester.getSize(find.byType(CitiPageHeader)).height,
+        CitiPageHeader.bandHeight + CitiPageHeader.heroHeight,
+      );
+      // Plays once (jumps, stomps, thumbs-up), then stops: settles.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.takeException(), isNull);
     }, () => MockClient((_) async => _board()));
   });
 
