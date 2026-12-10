@@ -19,7 +19,8 @@ RUN apt-get update \
  && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
  && docker-php-ext-install -j"$(nproc)" gd mysqli pdo_mysql zip \
  && rm -rf /var/lib/apt/lists/* \
- && a2enmod headers \
+ && (a2dismod -f mpm_event mpm_worker >/dev/null 2>&1 || true) \
+ && a2enmod mpm_prefork headers \
  && sed -ri 's#/var/www/html#/app#g' /etc/apache2/sites-available/000-default.conf
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-citisense.ini
