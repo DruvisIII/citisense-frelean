@@ -13,6 +13,8 @@ import 'package:citisense/mascot.dart';
 import 'package:citisense/my_reports.dart'; // fetchMyReports, ReportDetailsPage
 import 'package:citisense/ui_components.dart';
 
+part 'leaderboard_rewards.dart';
+
 // ============================================================
 // COMMUNITY LEADERBOARD
 // ------------------------------------------------------------
@@ -160,6 +162,7 @@ class LeaderboardData {
     required this.duplicatePoints,
     required this.leaders,
     this.history = const [],
+    this.rewards = const RewardsData(),
   });
 
   final String barangayName;
@@ -172,6 +175,10 @@ class LeaderboardData {
   /// The logged-in resident's own points history (the server only sends
   /// the history of the user whose session made the request).
   final List<PointsHistoryEntry> history;
+
+  /// The resident's points for rewards and the barangay's rewards
+  /// (Rewards tab).
+  final RewardsData rewards;
 
   factory LeaderboardData.fromJson(Map data) {
     final me = data['me'] is Map ? data['me'] as Map : const {};
@@ -193,6 +200,7 @@ class LeaderboardData {
               .whereType<Map>()
               .map(PointsHistoryEntry.fromJson)
               .toList(),
+      rewards: RewardsData.fromJson(data['rewards']),
     );
   }
 
@@ -246,16 +254,25 @@ Color? _medalColor(int rank) => const {
 // LEADERBOARD PAGE
 // ------------------------------------------------------------
 //   Header (same as the main pages) · Your points card
-//   [ All Leaderboard | My Points ]      (same toggle as My Reports)
+//   [ All Leaderboard | My Points | Rewards ]  (same toggle as My Reports)
 //   All Leaderboard: top 3 podium, then everyone else ranked
 //   My Points:       your own points history (private: the server
 //                    sends only the signed-in resident's history)
+//   Rewards:         rewards to redeem with points (leaderboard_rewards.dart)
 // ============================================================
 
 class LeaderboardPage extends StatefulWidget {
-  const LeaderboardPage({super.key, required this.userID});
+  const LeaderboardPage({
+    super.key,
+    required this.userID,
+    this.initialTab = 0,
+  });
 
   final String userID;
+
+  /// 0 = All Leaderboard, 1 = My Points, 2 = Rewards (e.g. opened from a
+  /// "you can redeem a reward" notification).
+  final int initialTab;
 
   @override
   State<LeaderboardPage> createState() => _LeaderboardPageState();
@@ -265,7 +282,10 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   LeaderboardData? _data;
   String? _error;
   bool _loading = true;
-  int _tab = 0; // 0 = All Leaderboard, 1 = My Points
+  late int _tab = widget.initialTab.clamp(0, 2); // 0 All Leaderboard, 1 My Points, 2 Rewards
+
+  /// Reward whose claim is being sent (one at a time).
+  int? _redeeming;
 
   @override
   void initState() {
@@ -357,20 +377,28 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
           children: [
             _buildHeader(data),
             const SizedBox(height: CitiPageHeader.contentGap),
-            _MyPointsCard(data: data),
+            _MyPointsCard(
+              data: data,
+              // "You have enough points for a reward" opens the Rewards tab.
+              onOpenRewards: _tab == 2 ? null : () => setState(() => _tab = 2),
+            ),
             const SizedBox(height: 18),
             SlidingToggle(
-              labels: const ['All Leaderboard', 'My Points'],
+              labels: const ['All Leaderboard', 'My Points', 'Rewards'],
               selectedIndex: _tab,
               onChanged: (index) => setState(() => _tab = index),
               boxShadow: AppShadows.soft,
+              // Three options: slightly smaller text so the labels fit.
+              fontSize: 12.5,
             ),
             const SizedBox(height: 20),
             AppMotion.fadeSwitcher(
               contentKey: _tab,
-              child: _tab == 0
-                  ? _buildLeaderboard(data)
-                  : _buildMyPoints(data),
+              child: switch (_tab) {
+                0 => _buildLeaderboard(data),
+                1 => _buildMyPoints(data),
+                _ => _buildRewards(data),
+              },
             ),
           ],
         ),
@@ -582,6 +610,158 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     } finally {
       _openingReport = false;
     }
+  }
+
+  // ---------------------------------------------- Rewards
+
+  Widget _buildRewards(LeaderboardData data) {
+    final rewards = data.rewards;
+    return Column(
+      key: const ValueKey('leaderboard-rewards'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _RewardsBalanceCard(data: rewards),
+        if (rewards.redeemable.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _RewardsReadyBanner(rewards: rewards.redeemable),
+        ],
+        const SizedBox(height: 20),
+        const _SectionTitle('Rewards'),
+        const SizedBox(height: 10),
+        if (rewards.rewards.isEmpty)
+          _emptyCard(
+            icon: Icons.card_giftcard_rounded,
+            message:
+                'No rewards yet. When the barangay adds rewards, you can '
+                'redeem them here with your points.',
+          )
+        else
+          for (final reward in rewards.rewards) ...[
+            _RewardCard(
+              reward: reward,
+              busy: _redeeming == reward.rewardID,
+              onRedeem: _redeeming == null ? () => _redeem(reward) : null,
+            ),
+            const SizedBox(height: 14),
+          ],
+        if (rewards.claims.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const _SectionTitle('Your claimed rewards'),
+          const SizedBox(height: 3),
+          const Text(
+            'Show the claim number at the barangay hall to receive your reward.',
+            style: TextStyle(
+              fontFamily: appFontFamily,
+              fontSize: 12.5,
+              color: AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: AppColors.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              side: const BorderSide(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < rewards.claims.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 1,
+                      indent: 68,
+                      endIndent: 16,
+                      color: AppColors.divider,
+                    ),
+                  _ClaimRow(claim: rewards.claims[i]),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Asks first, then claims the reward on the server, which checks the
+  /// points and stock again. Nothing is spent when it fails.
+  Future<void> _redeem(RewardItem reward) async {
+    if (_redeeming != null || !reward.canRedeem) return;
+    final available = _data?.rewards.available ?? 0;
+    final left = available - reward.pointsRequired;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Redeem ${reward.name}?'),
+        content: Text(
+          'This uses ${_pointsWord(reward.pointsRequired)} of your '
+          '${_pointsWord(available)}. You will have ${_pointsWord(left < 0 ? 0 : left)} left.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Redeem'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _redeeming = reward.rewardID);
+    final result = await ApiClient.postForm('redeem_reward.php', {
+      'userID': widget.userID,
+      'rewardID': '${reward.rewardID}',
+    });
+    if (!mounted) return;
+    setState(() => _redeeming = null);
+
+    if (result.sessionExpired) return; // ApiClient already logged the user out.
+
+    // Show the new points and stock (also after a refusal: something changed).
+    final reload = _load(silent: true);
+
+    if (result.success) {
+      final data = result.data is Map ? result.data as Map : const {};
+      final id = int.tryParse(data['redemptionID']?.toString() ?? '') ?? 0;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(
+            Icons.celebration_rounded,
+            color: AppColors.success,
+            size: 40,
+          ),
+          title: const Text('Reward claimed!'),
+          content: Text(
+            'You redeemed ${reward.name} for ${_pointsWord(reward.pointsRequired)}.'
+            '${id > 0 ? '\n\nYour claim number is ${rewardClaimNumber(id)}. ' : '\n\n'}'
+            'Show it at the barangay hall to receive your reward.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+    }
+    await reload;
   }
 
   Widget _emptyCard({required IconData icon, required String message}) {
@@ -851,9 +1031,12 @@ class _RoundIconButton extends StatelessWidget {
 // ============================================================
 
 class _MyPointsCard extends StatelessWidget {
-  const _MyPointsCard({required this.data});
+  const _MyPointsCard({required this.data, this.onOpenRewards});
 
   final LeaderboardData data;
+
+  /// Opens the Rewards tab; null on the Rewards tab itself.
+  final VoidCallback? onOpenRewards;
 
   static String _pts(int n) => n == 1 ? '1 point' : '$n points';
 
@@ -1043,6 +1226,14 @@ class _MyPointsCard extends StatelessWidget {
               ),
             ],
           ),
+          // Enough points for a reward: say so, and open the Rewards tab.
+          if (data.rewards.redeemable.isNotEmpty && onOpenRewards != null) ...[
+            const SizedBox(height: 14),
+            _RewardsReadyBanner(
+              rewards: data.rewards.redeemable,
+              onTap: onOpenRewards,
+            ),
+          ],
         ],
       ),
     );

@@ -26,6 +26,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/send_push_notification.php';
 require_once __DIR__ . '/time_helpers.php';
+require_once __DIR__ . '/rewards_core.php'; // csIsRewardNotification()
 
 function dispatch_respond(int $status, array $body): never
 {
@@ -203,14 +204,19 @@ foreach ($pendingReports as $row) {
         || str_contains($lower, 'replied about your report')
         || str_contains($lower, 'new message from the barangay');
 
+    // "You now have enough points to redeem ..." (rewards_core.php).
+    $isReward = !$isMessage && csIsRewardNotification($text);
+
     $summary['reports']++;
     $summary['pushesSent'] += dispatch_send(
         $conn,
         $list,
-        $isMessage ? 'Message from your barangay' : 'Report Update',
+        $isMessage ? 'Message from your barangay' : ($isReward ? 'Reward unlocked' : 'Report Update'),
         dispatch_short($text),
         [
-            'type' => $isMessage ? ($reportID !== '' ? 'report_message' : 'message') : 'report_status',
+            'type' => $isMessage
+                ? ($reportID !== '' ? 'report_message' : 'message')
+                : ($isReward ? 'reward' : 'report_status'),
             'reportID' => $reportID,
             'notifID' => $notifID,
             'sentAt' => (string) citisense_iso_time($conn, $row['dateSent']),

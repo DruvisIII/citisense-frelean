@@ -214,6 +214,7 @@ String relativeTime(DateTime? time, {DateTime? now}) {
 /// "uploads/profile/USR001_1764000000_ab12cd.jpg"), or null when there is
 /// none. Profile pictures are loaded through the API's media.php, which also
 /// finds pictures saved by the admin website (uploads/profile_pictures/...).
+/// Reward photos (uploads/rewards/..., admin Rewards page) load the same way.
 String? profileImageUrl(String? path) {
   final value = path?.trim() ?? '';
   if (value.isEmpty || value.toLowerCase() == 'null') return null;
@@ -224,7 +225,8 @@ String? profileImageUrl(String? path) {
 
   final clean = value.replaceFirst(RegExp(r'^(\.{0,2}/)+'), '');
   if (clean.startsWith('uploads/profile/') ||
-      clean.startsWith('uploads/profile_pictures/')) {
+      clean.startsWith('uploads/profile_pictures/') ||
+      clean.startsWith('uploads/rewards/')) {
     return '$apiBaseUrl/media.php?p=${Uri.encodeQueryComponent(clean)}';
   }
 

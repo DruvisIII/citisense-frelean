@@ -583,9 +583,13 @@ class _NotificationPageState extends State<NotificationPage>
         lower.contains('overdue') ||
         lower.contains('not accepted');
     final isMessage = lower.contains('message');
+    // "You now have enough points to redeem ..." (get_notifications.php)
+    final isReward = item['kind'] == 'reward';
 
     final Color accent = isAnnouncement
         ? AppColors.warning
+        : isReward
+        ? AppColors.success
         : resolved
         ? AppColors.success
         : inProgress
@@ -598,6 +602,8 @@ class _NotificationPageState extends State<NotificationPage>
 
     final Color iconBackground = isAnnouncement
         ? AppColors.warningSoft
+        : isReward
+        ? AppColors.successSoft
         : resolved
         ? AppColors.successSoft
         : inProgress
@@ -610,6 +616,8 @@ class _NotificationPageState extends State<NotificationPage>
 
     final IconData leadingIcon = isAnnouncement
         ? Icons.notifications_active_rounded
+        : isReward
+        ? Icons.card_giftcard_rounded
         : resolved
         ? Icons.check_circle_rounded
         : inProgress

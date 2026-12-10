@@ -356,6 +356,33 @@ These features exist only in this copy. Nothing needs to be set up by hand:
   **Community leaderboard** card on Home, and "Points earned" in a
   report's details. Rebuild the app (step 7) to get the new screens.
 
+## 11. Rewards (copy only)
+
+The barangay adds rewards that residents redeem with their points.
+
+* **Database.** Three new tables, `rewards`, `reward_redemptions` and
+  `reward_eligibility`, are created automatically in the NEW database the
+  first time the admin site or the app needs them. Nothing existing is
+  changed.
+* **Admin site.** **Rewards** in the menu (Community). Add or edit a
+  reward (name, description, photo, points required, quantity, once per
+  resident, active), deactivate it, and see every claim in **Claims
+  History** (search, filter by reward, download as CSV). The stock goes
+  down by itself with each claim and never below zero.
+* **Points.** Earned points (the leaderboard ranking) never go down when a
+  resident redeems. A redeemed reward is taken from the points the
+  resident can still use: earned points minus points spent on rewards.
+* **App.** Leaderboard, then the **Rewards** tab. The server checks the
+  points, the stock and "once per resident" again for every claim, inside
+  one database transaction, so two residents can never get the last item.
+  When a resident reaches the points for a reward they get one
+  notification (and a push, step 7.3); they are told again only after
+  their points drop below it and rise again. Rebuild the app (step 7).
+* **Photos.** Reward photos are saved on the `admin` volume
+  (`/app/uploads/rewards/`). The app loads them through the API, so
+  `ANNOUNCEMENT_MEDIA_BASE_URL` on `api` must be the new admin address
+  (step 4), and the admin volume must be mounted (step 5).
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -366,5 +393,5 @@ These features exist only in this copy. Nothing needs to be set up by hand:
 | `db-copy`: `already has N tables` | The new database was already filled. Nothing to do; or, to start over, delete and re-add the new `MySQL` service (never the original's). |
 | `Database connection failed.` on admin/api | Check the five `DB_*` variables and that the database service is named `MySQL`. |
 | Report photos don't show in the admin | `CS_MEDIA_FALLBACK_URL` must be the new API address ending in `/`. |
-| Announcement pictures don't show in the app | `ANNOUNCEMENT_MEDIA_BASE_URL` on `api` must be the new admin address; redeploy `api`. |
+| Announcement or reward pictures don't show in the app | `ANNOUNCEMENT_MEDIA_BASE_URL` on `api` must be the new admin address; redeploy `api`. |
 | Photos disappear after a redeploy | The volume isn't mounted at exactly `/app/uploads`. |

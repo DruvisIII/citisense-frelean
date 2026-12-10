@@ -16,7 +16,7 @@
  * And the other menu badges: counts.messages (residents with unread
  * messages), counts.feedback (new feedback) and counts.possibleDuplicates
  * (groups to review), plus counts.residents / counts.banned (Residents
- * page). The Reports and Possible Duplicates numbers change
+ * page) and counts.rewardClaims (Rewards page). The Reports and Possible Duplicates numbers change
  * only when the administrator acts on a report, not by viewing the page.
  */
 session_start();
@@ -54,6 +54,9 @@ try {
     require_once __DIR__ . "/partial/feedback.php";
     $counts["messages"] = csUnreadResidentCount($conn, $barangayID);
     $counts["feedback"] = csUnreadFeedbackCount($conn, $barangayID);
+    // Rewards page: number of claims made in the app (partial/rewards_core.php).
+    require_once __DIR__ . "/partial/rewards_core.php";
+    $counts["rewardClaims"] = csRewardClaimCount($conn, $barangayID);
     // Residents page: "N active residents" and the Residents / Banned Users tabs.
     require_once __DIR__ . "/partial/bans.php";
     try {

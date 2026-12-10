@@ -269,6 +269,12 @@ if (!function_exists("csRecalculatePoints")) {
             $remove->close();
 
             $conn->commit();
+
+            // Residents who now have enough points for a reward are told once
+            // (rewards_core.php).
+            if ($changes > 0) {
+                csSyncRewardEligibility($conn, $barangayID);
+            }
             return $changes;
         } catch (Throwable $error) {
             try {

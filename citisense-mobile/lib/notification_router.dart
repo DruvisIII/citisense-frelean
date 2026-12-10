@@ -10,6 +10,7 @@ import 'package:citisense/api_client.dart';
 import 'package:citisense/api_config.dart';
 import 'package:citisense/app_theme.dart';
 import 'package:citisense/barangay_messages_page.dart';
+import 'package:citisense/leaderboard_page.dart';
 import 'package:citisense/my_reports.dart';
 import 'package:citisense/session_manager.dart';
 
@@ -23,12 +24,19 @@ import 'package:citisense/session_manager.dart';
 //   message about a report -> Messages, with that report selected
 //   general message        -> Messages
 //   announcement           -> Announcement details
+//   enough points (reward) -> Leaderboard, Rewards tab
 //
 // A push that opens the app before Home is ready is kept and
 // opened as soon as Home calls attach().
 // ============================================================
 
-enum NotificationTargetType { report, reportMessage, message, announcement }
+enum NotificationTargetType {
+  report,
+  reportMessage,
+  message,
+  announcement,
+  rewards,
+}
 
 class NotificationTarget {
   const NotificationTarget(
@@ -93,6 +101,9 @@ class NotificationTarget {
         return reportID.isEmpty
             ? null
             : NotificationTarget(NotificationTargetType.report, id: reportID);
+      // "You now have enough points to redeem ..." (push_dispatch.php)
+      case 'reward':
+        return const NotificationTarget(NotificationTargetType.rewards);
     }
     return null;
   }
@@ -112,6 +123,9 @@ class NotificationTarget {
     }
     if (kind == 'message') {
       return NotificationTarget(NotificationTargetType.message, at: at);
+    }
+    if (kind == 'reward') {
+      return const NotificationTarget(NotificationTargetType.rewards);
     }
     if (kind == 'report_message') {
       return reportID.isEmpty
@@ -212,6 +226,12 @@ class NotificationRouter {
               focusTime: target.at,
               focusBarangayReply: true,
             ),
+          ),
+        );
+      case NotificationTargetType.rewards:
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => LeaderboardPage(userID: userID, initialTab: 2),
           ),
         );
       case NotificationTargetType.report:

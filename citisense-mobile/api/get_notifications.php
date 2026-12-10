@@ -28,6 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/auth.php";
 require_once __DIR__ . "/time_helpers.php";
+require_once __DIR__ . "/rewards_core.php"; // csIsRewardNotification()
 
 $userID = trim((string) ($_GET["userID"] ?? ""));
 $barangayID = trim((string) ($_GET["barangayID"] ?? ""));
@@ -119,8 +120,13 @@ try {
             || str_contains($lower, "replied about your report")
             || str_contains($lower, "new message from the barangay");
 
+        // "You now have enough points to redeem ..." (rewards_core.php)
+        $isReward = !$isMessage && csIsRewardNotification($message);
+
         if ($isMessage) {
             $status = "New Message";
+        } elseif ($isReward) {
+            $status = "Reward";
         } else {
             $status = $currentStatus($reportID) ?? $statusFromMessage($message);
         }
@@ -130,9 +136,9 @@ try {
             "type" => "report",
             "kind" => $isMessage
                 ? ($reportID === null || $reportID === "" ? "message" : "report_message")
-                : "status",
+                : ($isReward ? "reward" : "status"),
             "reportID" => $reportID,
-            "title" => $isMessage ? "Message from your barangay" : "Report Update",
+            "title" => $isMessage ? "Message from your barangay" : ($isReward ? "Reward unlocked" : "Report Update"),
             "status" => $status,
             "message" => $message,
             "timestamp" => citisense_iso_time($conn, $row["dateSent"]),

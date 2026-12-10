@@ -69,6 +69,7 @@ if (
         require_once __DIR__ . "/messages.php";
         require_once __DIR__ . "/resident_messages.php";
         require_once __DIR__ . "/feedback.php";
+        require_once __DIR__ . "/rewards_core.php";
 
         $navBarangay = (string) $_SESSION["barangay_id"];
         $navDuplicateGroups = count(csGroupDuplicatePairs(csFindDuplicatePairs($conn, $navBarangay, false)));
@@ -86,6 +87,8 @@ if (
             $navReportCounts["messages"] = $navUnreadMessages;
             $navReportCounts["feedback"] = $navNewFeedback;
             $navReportCounts["possibleDuplicates"] = $navDuplicateGroups;
+            // Rewards page: claims made in the app (js/report-live.js reloads it when this changes).
+            $navReportCounts["rewardClaims"] = csRewardClaimCount($conn, $navBarangay);
         }
     } catch (Throwable $navError) {
         error_log("CitiSense sidebar counts: " . $navError->getMessage());
@@ -116,6 +119,7 @@ $navSections = [
         ["messages.php", "bi-chat-dots", "Messages", $navUnreadMessages],
         ["users.php", "bi-people", "Residents"],
         ["leaderboard.php", "bi-trophy", "Leaderboard"],
+        ["rewards.php", "bi-gift", "Rewards"],
     ],
     "Account" => [
         ["settings.php", "bi-gear", "Settings"],

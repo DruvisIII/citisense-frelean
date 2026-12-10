@@ -1,0 +1,267 @@
+/* ==========================================================================
+   CitiSense Admin — Rewards (rewards.php)
+   The header, tabs, search, tables and stat tiles reuse the Leaderboard
+   (leaderboard.css), Residents (users.css) and shared (citisense.css)
+   styles. Only the reward cards and the form extras are defined here.
+   ========================================================================== */
+
+/* Four tiles: keep them in equal columns on phones too. */
+@media (max-width: 640px) {
+    .rw-stats .cs-stat:last-child {
+        grid-column: auto;
+    }
+}
+
+/* Reward cards ------------------------------------------------------------- */
+
+.rw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    padding: 20px;
+}
+
+.rw-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-lg);
+    box-shadow: var(--cs-shadow-sm);
+}
+
+.rw-card.is-inactive .rw-photo img,
+.rw-card.is-inactive .rw-photo > i {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+
+.rw-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    background: var(--cs-primary-softer);
+}
+
+.rw-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rw-photo > i {
+    font-size: 48px;
+    color: var(--cs-primary);
+}
+
+.rw-points {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cs-navy);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--cs-radius-pill);
+    box-shadow: var(--cs-shadow-sm);
+}
+
+.rw-points i {
+    color: var(--lb-gold);
+}
+
+.rw-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 4px;
+}
+
+.rw-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rw-name {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cs-navy);
+    overflow-wrap: anywhere;
+}
+
+.rw-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cs-muted);
+    overflow-wrap: anywhere;
+}
+
+.rw-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 8px 0 10px;
+}
+
+.rw-numbers div {
+    padding: 8px 12px;
+    background: var(--cs-surface-alt);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-sm);
+}
+
+.rw-numbers dt {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--cs-subtle);
+}
+
+.rw-numbers dd {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cs-navy);
+}
+
+.rw-numbers dd.is-empty {
+    color: var(--cs-overdue);
+}
+
+.rw-actions {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px 14px;
+    border-top: 1px solid var(--cs-border);
+}
+
+/* The three buttons share one row, also on a phone. */
+.rw-actions > .cs-btn,
+.rw-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rw-actions .cs-btn {
+    justify-content: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+}
+
+.rw-toggle .cs-btn {
+    width: 100%;
+}
+
+/* Claims ------------------------------------------------------------------ */
+
+.rw-search .users-search-row {
+    flex-wrap: wrap;
+}
+
+.rw-filter {
+    width: auto;
+    min-width: 180px;
+}
+
+.rw-claim-no {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-weight: 600;
+    color: var(--cs-navy);
+    white-space: nowrap;
+}
+
+/* Add / Edit form ---------------------------------------------------------- */
+
+.rw-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rw-photo-pick {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.rw-photo-preview {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 64px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--cs-primary-softer);
+    border: 1px dashed var(--cs-border-strong);
+    border-radius: var(--cs-radius-sm);
+    color: var(--cs-primary);
+    font-size: 24px;
+}
+
+.rw-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rw-photo-error {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--cs-overdue-text);
+}
+
+.rw-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--cs-text);
+    cursor: pointer;
+}
+
+.rw-check input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--cs-primary);
+}
+
+@media (max-width: 640px) {
+    .rw-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .rw-form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rw-filter {
+        flex: 1;
+    }
+}
+
+/* Very small phones: text only, so the three buttons still fit. */
+@media (max-width: 359px) {
+    .rw-actions .cs-btn .bi {
+        display: none;
+    }
+}

@@ -45,6 +45,8 @@
     // Pages whose list follows report statuses: Reports, and the Leaderboard
     // (points change when a report is accepted, rejected or reopened).
     const onReportsPage = /\/(reports|leaderboard)\.php$/.test(window.location.pathname);
+    // Rewards page: stock and claims change when residents redeem in the app.
+    const onRewardsPage = /\/rewards\.php$/.test(window.location.pathname);
     let timer = 0;
     let busy = false;
 
@@ -98,7 +100,7 @@
         return !!(active && active.matches && active.matches("input, textarea, select, [contenteditable]"));
     }
 
-    function showRefreshNotice() {
+    function showRefreshNotice(text) {
         if (document.getElementById("csLiveNotice")) return;
         const box = document.createElement("div");
         box.id = "csLiveNotice";
@@ -109,7 +111,7 @@
         icon.setAttribute("aria-hidden", "true");
         const body = document.createElement("div");
         body.className = "cs-alert-body";
-        body.textContent = "Some reports changed status (for example, they became Overdue). ";
+        body.textContent = text || "Some reports changed status (for example, they became Overdue). ";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "cs-btn cs-btn-secondary cs-btn-sm";
@@ -142,6 +144,9 @@
             if (onReportsPage && changed(before, known)) {
                 if (isBusy()) showRefreshNotice();
                 else window.location.reload(); // same address: same tab, filters, page and open report
+            } else if (onRewardsPage && typeof known.rewardClaims === "number" && before.rewardClaims !== known.rewardClaims) {
+                if (isBusy()) showRefreshNotice("Residents claimed rewards: the stock changed. ");
+                else window.location.reload();
             }
         } catch (error) {
             /* offline or session ended: try again next time */

@@ -32,6 +32,7 @@ String _ago(Duration age) => DateTime.now().toUtc().subtract(age).toIso8601Strin
 http.Response _board({
   List<Map<String, dynamic>>? history,
   bool meFirst = false,
+  Map<String, dynamic>? rewards,
 }) => http.Response(
   jsonEncode({
     'success': true,
@@ -70,10 +71,44 @@ http.Response _board({
               'date': _ago(const Duration(days: 1)),
             },
           ],
+      if (rewards != null) 'rewards': rewards,
     },
   }),
   200,
 );
+
+Map<String, dynamic> _reward(int id, String name, int pts, int qty,
+        String status, {int short = 0}) =>
+    {
+      'rewardID': id,
+      'name': name,
+      'description': 'A $name for active residents.',
+      'imagePath': '',
+      'pointsRequired': pts,
+      'quantity': qty,
+      'status': status,
+      'pointsShort': short,
+    };
+
+/// Ben has 6 points and used none.
+Map<String, dynamic> _rewards({List<Map<String, dynamic>>? claims}) => {
+  'balance': {'earned': 6, 'spent': 0, 'available': 6},
+  'rewards': [
+    _reward(1, 'Eco Bag', 5, 3, 'redeemable'),
+    _reward(2, 'Umbrella', 10, 2, 'need_points', short: 4),
+    _reward(3, 'Water Bottle', 4, 0, 'out_of_stock'),
+    _reward(4, 'Cap', 2, 5, 'claimed'),
+  ],
+  'claims': claims ??
+      [
+        {
+          'redemptionID': 12,
+          'rewardName': 'Cap',
+          'pointsSpent': 2,
+          'date': _ago(const Duration(hours: 2)),
+        },
+      ],
+};
 
 // Tall enough that the whole page is built (the list is lazy).
 Future<void> _open(WidgetTester tester, {Size size = const Size(390, 1800)}) async {
@@ -360,5 +395,152 @@ void main() {
       await _open(tester);
       expect(find.text('Try Again'), findsOneWidget);
     }, () => MockClient((_) async => http.Response('oops', 500)));
+  });
+
+  Future<void> showRewards(WidgetTester tester) async {
+    await tester.tap(find.text('Rewards').first);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  ButtonStyleButton redeemButton(WidgetTester tester, String label) =>
+      tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+
+  testWidgets('Rewards: cards with stock and the right button for each', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      // The ready banner on the Your points card.
+      expect(find.text('You have enough points for a reward!'), findsOneWidget);
+      await showRewards(tester);
+      expect(find.text('Points you can use'), findsOneWidget);
+      expect(find.text('Eco Bag'), findsWidgets);
+      expect(find.text('3 left'), findsOneWidget);
+      expect(find.text('2 left'), findsOneWidget);
+      expect(find.text('Out of stock'), findsWidgets);
+      // Enabled only with enough points and stock.
+      expect(redeemButton(tester, 'Redeem').onPressed, isNotNull);
+      expect(redeemButton(tester, 'Need 4 points more').onPressed, isNull);
+      expect(redeemButton(tester, 'Claimed').onPressed, isNull);
+      expect(
+        tester
+            .widgetList<ButtonStyleButton>(
+              find.ancestor(
+                of: find.text('Out of stock'),
+                matching: find.bySubtype<ButtonStyleButton>(),
+              ),
+            )
+            .single
+            .onPressed,
+        isNull,
+      );
+      expect(find.text('Your claimed rewards'), findsOneWidget);
+      expect(find.textContaining('#00012'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }, () => MockClient((_) async => _board(rewards: _rewards())));
+  });
+
+  testWidgets('Rewards: the ready banner opens the Rewards tab', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      await tester.tap(find.text('You have enough points for a reward!'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Points you can use'), findsOneWidget);
+    }, () => MockClient((_) async => _board(rewards: _rewards())));
+  });
+
+  testWidgets('Rewards: no rewards means no banner and an empty message', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      expect(find.textContaining('enough points for'), findsNothing);
+      await showRewards(tester);
+      expect(find.text('Redeem'), findsNothing);
+      expect(tester.takeException(), isNull);
+    }, () => MockClient((_) async => _board()));
+  });
+
+  testWidgets('Rewards: redeeming asks, then shows the claim number', (
+    tester,
+  ) async {
+    var redeemed = false;
+    final posts = <String>[];
+    await http.runWithClient(() async {
+      await _open(tester);
+      await showRewards(tester);
+      await tester.tap(find.text('Redeem'));
+      await tester.pumpAndSettle();
+      expect(find.text('Redeem Eco Bag?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Redeem'));
+      await tester.pumpAndSettle();
+      expect(posts.single, contains('rewardID=1'));
+      expect(find.text('Reward claimed!'), findsOneWidget);
+      expect(find.textContaining('#00013'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      // Reloaded: the Eco Bag is claimed now.
+      expect(redeemButton(tester, 'Claimed').onPressed, isNull);
+      expect(find.text('Redeem'), findsNothing);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('redeem_reward.php')) {
+        posts.add(request.body);
+        redeemed = true;
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'message': 'Reward claimed.',
+            'data': {'redemptionID': 13, 'rewardName': 'Eco Bag'},
+          }),
+          200,
+        );
+      }
+      final r = _rewards();
+      if (redeemed) {
+        (r['rewards'] as List)[0]['status'] = 'claimed';
+        (r['rewards'] as List)[3]['status'] = 'need_points';
+        (r['rewards'] as List)[3]['pointsShort'] = 1;
+        r['balance'] = {'earned': 6, 'spent': 5, 'available': 1};
+      }
+      return _board(rewards: r);
+    }));
+  });
+
+  testWidgets('Rewards: a refused redeem shows why and spends nothing', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      await showRewards(tester);
+      await tester.tap(find.text('Redeem'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Redeem'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reward claimed!'), findsNothing);
+      expect(find.text('Sorry, this reward is out of stock.'), findsOneWidget);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('redeem_reward.php')) {
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'code': 'out_of_stock',
+            'message': 'Sorry, this reward is out of stock.',
+          }),
+          409,
+        );
+      }
+      return _board(rewards: _rewards());
+    }));
   });
 }

@@ -64,6 +64,7 @@ const CITISENSE_PUBLIC_MEDIA_FOLDERS = [
     'uploads/announcements/',
     'uploads/profile/',
     'uploads/profile_pictures/',
+    'uploads/rewards/', // reward photos (admin Rewards page)
 ];
 
 /** Clean relative picture path, or '' when it is unsafe or not allowed. */

@@ -13,11 +13,19 @@
  *                    "points", "reports", "isMe" }, ... ]   best first, at most 50
  *     "myHistory": [ { "reportID", "categoryName", "change", "pointsAfter",
  *                      "label", "reason", "date" }, ... ]  newest first
+ *     "rewards": {                                          the resident's own
+ *       "balance": { "earned", "spent", "available" },
+ *       "rewards": [ { "rewardID", "name", "description", "imagePath",
+ *                      "pointsRequired", "quantity", "available",
+ *                      "oncePerUser", "claimedByMe", "status", "pointsShort" } ],
+ *       "claims":  [ { "redemptionID", "rewardID", "rewardName",
+ *                      "pointsSpent", "date" } ]           newest first
+ *     }
  *   }
  * }
  *
- * Read-only: points are worked out by the admin site when the barangay
- * reviews reports. Ranking: csPointsLeaderboard() in rewards_core.php, the
+ * Points are not changed here: they are worked out by the admin site when
+ * the barangay reviews reports. Ranking: csPointsLeaderboard() in rewards_core.php, the
  * same function the admin site's Leaderboard page uses, so both show the
  * same order. The barangay is the resident's own (from the users table).
  */
@@ -86,6 +94,15 @@ try {
         }
     }
 
+    // Catch up on "you now have enough points" notifications for this
+    // resident (normally sent when the barangay reviews reports).
+    csSyncRewardEligibility($conn, $barangayID, [$userID]);
+    $rewards = csRewardsForUser($conn, $userID, $barangayID);
+    $rewards["claims"] = array_map(static function (array $claim) use ($conn): array {
+        $claim["date"] = citisense_iso_time($conn, $claim["date"]);
+        return $claim;
+    }, $rewards["claims"]);
+
     echo json_encode([
         "success" => true,
         "message" => "Leaderboard retrieved successfully.",
@@ -101,6 +118,9 @@ try {
                 $entry["date"] = citisense_iso_time($conn, $entry["date"]);
                 return $entry;
             }, csUserPointsHistory($conn, $userID)),
+            // Rewards of the resident's barangay and what they can redeem
+            // (claims go through redeem_reward.php).
+            "rewards" => $rewards,
         ],
     ]);
 } catch (Throwable $error) {
