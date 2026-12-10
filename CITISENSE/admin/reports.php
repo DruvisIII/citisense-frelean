@@ -126,7 +126,6 @@ $stmt = reportsPrepare(
     $conn,
     "SELECT categoryID, categoryName
      FROM categories
-     WHERE categoryName <> 'Blocked Drainage'
      ORDER BY categoryName ASC"
 );
 $stmt->execute();

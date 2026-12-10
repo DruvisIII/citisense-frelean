@@ -110,6 +110,7 @@ try {
     /* Find (or add) the Rejected status. */
     require_once __DIR__ . "/partial/schema.php";
     require_once __DIR__ . "/partial/duplicate_links.php";
+    require_once __DIR__ . "/partial/points.php";
     csEnsureSchema($conn);
     $rejectedID = csRejectedStatusID($conn);
 
@@ -159,6 +160,7 @@ try {
     $linkedUpdated = csSyncLinkedDuplicates($conn, $barangayID, $reportID, $adminID, $reason);
 
     $conn->commit();
+    csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
     $transactionStarted = false;
 
     rejectResponse(200, [

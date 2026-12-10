@@ -181,6 +181,23 @@ while ($row = $result->fetch_assoc()) {
 }
 
 $stmt->close();
+
+// Community points of each report (worked out by the admin site when the
+// barangay reviews reports; see rewards_core.php). Read-only here.
+require_once __DIR__ . "/rewards_core.php";
+try {
+    $pointsMap = csReportPointsMap($conn, array_column($reports, "reportID"));
+} catch (Throwable $error) {
+    error_log("get_my_reports points: " . $error->getMessage());
+    $pointsMap = [];
+}
+foreach ($reports as &$report) {
+    $entry = $pointsMap[(string) $report["reportID"]] ?? null;
+    $report["points"] = $entry["points"] ?? 0;
+    $report["pointsLabel"] = $entry["label"] ?? csPointClassLabel("pending");
+}
+unset($report);
+
 $conn->close();
 
 sendResponse(

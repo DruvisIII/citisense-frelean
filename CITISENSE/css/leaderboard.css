@@ -1,0 +1,67 @@
+/* ==========================================================================
+   CitiSense Admin — Leaderboard (leaderboard.php)
+   Uses the Residents page styles (users.css) for avatars and the total box.
+   ========================================================================== */
+
+.lb-rank-col {
+    width: 90px;
+}
+
+.cs-table .lb-points-col {
+    text-align: right;
+}
+
+.lb-rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--cs-muted);
+}
+
+.lb-rank.is-top {
+    color: var(--cs-navy);
+}
+
+.lb-rank.is-top-1 i { color: #d4a017; }
+.lb-rank.is-top-2 i { color: #94a3b8; }
+.lb-rank.is-top-3 i { color: #b87333; }
+
+.lb-user {
+    color: inherit;
+    text-decoration: none;
+}
+
+.lb-user:hover .cs-cell-strong {
+    color: var(--cs-primary);
+    text-decoration: underline;
+}
+
+.lb-points {
+    font-size: 18px;
+    color: var(--cs-primary);
+}
+
+.lb-history {
+    margin-top: 24px;
+}
+
+.lb-change {
+    font-weight: 700;
+}
+
+.lb-change.is-up {
+    color: var(--cs-resolved-text);
+}
+
+.lb-change.is-down {
+    color: var(--cs-overdue-text);
+}
+
+@media (max-width: 640px) {
+    .cs-table .lb-rank-col,
+    .cs-table .lb-points-col {
+        width: auto;
+        text-align: left;
+    }
+}

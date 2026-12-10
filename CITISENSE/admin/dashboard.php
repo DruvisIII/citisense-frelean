@@ -71,7 +71,6 @@ $stmt = $conn->prepare(
         ON c.categoryID = r.categoryID
         AND r.barangayID = ?
         AND $mainSQL
-     WHERE c.categoryName <> 'Blocked Drainage'
      GROUP BY c.categoryID, c.categoryName
      ORDER BY reportCount DESC"
 );

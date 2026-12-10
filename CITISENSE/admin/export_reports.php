@@ -61,8 +61,7 @@ $barangayID = (string) $_SESSION['barangay_id'];
  * Counting rules (the same as the Dashboard, Analytics and the Reports page,
  * partial/report_counts.php), so the file's numbers match what the pages show:
  *   - every problem once: confirmed duplicates are counted with their main report;
- *   - Blocked Drainage is left out of the whole summary (totals, statuses,
- *     types and the report list), as before;
+ *   - every category is included (Blocked Drainage is a category again);
  *   - current statuses: the automatic Overdue check runs first.
  */
 require_once __DIR__ . '/partial/overdue.php';
@@ -138,8 +137,7 @@ $filename = 'CitiSense_Analytics_' . $period . '_'
 
 /* One filter for every number below (same rules as the pages, see above). */
 [$mainSQL, $mainTypes, $mainParams] = csMainReportsCondition($conn, $barangayID);
-$filterSQL = 'r.barangayID = ? AND ' . $mainSQL
-    . ' AND r.categoryID NOT IN (SELECT bd.categoryID FROM categories bd WHERE LOWER(TRIM(bd.categoryName)) = \'blocked drainage\')';
+$filterSQL = 'r.barangayID = ? AND ' . $mainSQL;
 $filterTypes = 's' . $mainTypes;
 $filterParams = [$barangayID, ...$mainParams];
 // The period is in Philippine time; report dates are stored in the database timezone.
@@ -214,16 +212,15 @@ if (!$barangay) {
 
 $barangayName = $barangay['barangayName'];
 
-/* REPORT TOTAL (Blocked Drainage left out) */
+/* REPORT TOTAL */
 $monthlyTotal = (int) ($exportQuery('SELECT COUNT(*) AS total FROM reports r WHERE ' . $filterSQL)[0]['total'] ?? 0);
 $allTimeTotal = $monthlyTotal;
 
-/* BY TYPE OF ISSUE (Blocked Drainage left out, as before) */
+/* BY TYPE OF ISSUE (every category) */
 $categoryRows = $exportQuery(
     'SELECT c.categoryID, c.categoryName, COUNT(r.reportID) AS monthlyCount
      FROM categories c
      LEFT JOIN reports r ON r.categoryID = c.categoryID AND ' . $filterSQL . '
-     WHERE LOWER(TRIM(c.categoryName)) <> \'blocked drainage\'
      GROUP BY c.categoryID, c.categoryName
      ORDER BY c.categoryName ASC'
 );

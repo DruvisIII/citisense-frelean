@@ -317,7 +317,12 @@ $stmt->close();
 
 // ============================================================
 // VALIDATE CATEGORY
+// The newer categories (Blocked Drainage, Flooding, ...) are added to
+// the categories table if they are missing (rewards_core.php).
 // ============================================================
+
+require_once __DIR__ . '/rewards_core.php';
+csEnsureRewardsSchema($conn);
 
 $stmt = $conn->prepare("
     SELECT categoryID, categoryName

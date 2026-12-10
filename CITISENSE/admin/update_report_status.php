@@ -296,6 +296,7 @@ try {
     /* "rejected" (or the Rejected status ID) is accepted as a target. */
     require_once __DIR__ . "/partial/schema.php";
     require_once __DIR__ . "/partial/duplicate_links.php";
+    require_once __DIR__ . "/partial/points.php";
     csEnsureSchema($conn);
     $rejectedStatusID = csRejectedStatusID($conn);
 
@@ -464,6 +465,7 @@ try {
         $linkedUpdated = csSyncLinkedDuplicates($conn, $barangayID, $reportID, $adminID);
 
         $conn->commit();
+        csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
         $transactionStarted = false;
 
         statusJsonResponse(200, [
@@ -538,6 +540,7 @@ try {
         }
 
         $conn->commit();
+        csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
         $transactionStarted = false;
 
         statusJsonResponse(200, [
@@ -563,6 +566,7 @@ try {
 
     if ($currentStatusID === $statusID) {
         $conn->commit();
+        csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
         $transactionStarted = false;
 
         statusJsonResponse(200, [
@@ -647,6 +651,7 @@ try {
     |--------------------------------------------------------------------------
     */
     $conn->commit();
+    csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
     $transactionStarted = false;
 
     statusJsonResponse(200, [

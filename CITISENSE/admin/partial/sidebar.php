@@ -115,6 +115,7 @@ $navSections = [
         ["announcements.php", "bi-megaphone", "Announcements", $navUnreadAnnouncements],
         ["messages.php", "bi-chat-dots", "Messages", $navUnreadMessages],
         ["users.php", "bi-people", "Residents"],
+        ["leaderboard.php", "bi-trophy", "Leaderboard"],
     ],
     "Account" => [
         ["settings.php", "bi-gear", "Settings"],

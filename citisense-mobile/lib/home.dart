@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:citisense/announcement_details_page.dart';
 import 'package:citisense/api_client.dart';
 import 'package:citisense/barangay_messages_page.dart';
+import 'package:citisense/leaderboard_page.dart';
 import 'package:citisense/app_theme.dart';
 import 'package:citisense/auth_session.dart';
 import 'package:citisense/live_updates.dart';
@@ -765,6 +766,9 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 14),
               _buildMessagesCard(),
+              const SizedBox(height: 12),
+              // Points and rank; opens the leaderboard (leaderboard_page.dart).
+              LeaderboardCard(userID: widget.userID),
               const SizedBox(height: 20),
               Row(
                 children: [

@@ -70,9 +70,6 @@ if (!in_array($selectedStatus, ['', 'all', ...array_keys($statusLabels)], true))
     $selectedStatus = '';
 }
 
-// Only the three categories still supported by the Reports page.
-$categoryNames = ['Waste Accumulation', 'Potholes', 'Others'];
-
 // Always preserve the original page's filtering when navigating back.
 $backQuery = array_filter([
     'start_date' => $startDate,
@@ -97,7 +94,6 @@ if ($stmt) {
 
 $where = [
     'r.barangayID = ?',
-    "c.categoryName IN ('Waste Accumulation', 'Potholes', 'Others')",
     "r.statusID IN ('STAT004', 'STAT002', 'STAT003')"
 ];
 

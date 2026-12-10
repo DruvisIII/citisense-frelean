@@ -307,6 +307,31 @@ fully, just without push notifications.
   `https://<NEW api>/push_dispatch.php?key=<PUSH_DISPATCH_SECRET>` on a
   schedule if the original does that for push notifications.
 
+## 10. New categories, points and leaderboards (copy only)
+
+These features exist only in this copy. Nothing needs to be set up by hand:
+
+* **Database.** The first time an administrator logs in to the new admin
+  site (or the app loads categories), the copied database gets the missing
+  categories (Blocked Drainage `CATE002`, Flooding `CATE005`, Blocked
+  Pathways `CATE006`, Damaged Electrical Posts `CATE007`, Noise Disturbance
+  `CATE008`) and two new tables, `report_points` and `points_log`. Nothing
+  existing is changed. The same SQL is in
+  `CITISENSE/database/citisense_update_2026_12_points.sql` if you prefer
+  to run it yourself (on the NEW database only).
+* **AI.** The photo AI still only recognises Waste Accumulation and
+  Potholes (those are the only classes the Roboflow model was trained on).
+  The five new categories are chosen by the resident.
+* **Points.** Change the point values only in `csPointValues()` in
+  `CITISENSE/admin/partial/rewards_core.php`, then copy that file over
+  `citisense-mobile/api/rewards_core.php` (the two must stay identical;
+  check with `bash tools/check_shared_files.sh`). Points are given when the
+  barangay accepts a report: main report 10, duplicate 3, rejected or
+  pending 0, and only once per resident per problem.
+* **Where to see them.** Admin site: **Leaderboard** in the menu. App: the
+  **Community leaderboard** card on Home, and "Points earned" in a
+  report's details. Rebuild the app (step 7) to get the new screens.
+
 ## Troubleshooting
 
 | Problem | Fix |

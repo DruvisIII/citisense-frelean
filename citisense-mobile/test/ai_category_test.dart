@@ -108,15 +108,48 @@ void main() {
     200,
   );
 
-  testWidgets('Categories offered: no Blocked Drainage', (tester) async {
+  testWidgets('Categories offered: the original three and the new five', (
+    tester,
+  ) async {
     await openOverlay(tester);
     await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await settle(tester);
-    for (final c in ['Waste Accumulation', 'Road Potholes', 'Others']) {
+    for (final c in [
+      'Waste Accumulation',
+      'Road Potholes',
+      'Blocked Drainage',
+      'Flooding',
+      'Blocked Pathways',
+      'Damaged Electrical Posts',
+      'Noise Disturbance',
+      'Others',
+    ]) {
       expect(find.text(c), findsWidgets);
     }
-    expect(find.text('Blocked Drainage'), findsNothing);
+  });
+
+  testWidgets('A new category can be chosen by hand', (tester) async {
+    await openOverlay(tester);
+    await chooseCategory(tester, 'Noise Disturbance');
+    expect(shownCategory(tester), 'Noise Disturbance');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('The AI cannot suggest a category it was not trained on', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await openOverlay(tester);
+      await pickPhoto(tester);
+      await settle(tester);
+      // Flooding is chosen by residents only: an AI answer of "Flooding"
+      // is not used; like any unknown answer it becomes "Others".
+      expect(shownCategory(tester), 'Others');
+      // The resident can still pick Flooding themselves.
+      await chooseCategory(tester, 'Flooding');
+      expect(shownCategory(tester), 'Flooding');
+    }, () => MockClient((_) async => aiSays('Flooding')));
   });
 
   testWidgets('No disclaimer before a photo is chosen', (tester) async {

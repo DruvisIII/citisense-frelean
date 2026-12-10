@@ -18,6 +18,9 @@
  *   user_bans               residents banned by the barangay (active ban:
  *                           liftedAt IS NULL), see partial/bans.php
  *   stats: 'Rejected'       new report status (STAT005, or the next free ID)
+ *   categories, report_points, points_log
+ *                           new report categories and community points,
+ *                           see partial/rewards_core.php (December 2026)
  *
  * csEnsureSchema() runs the statements below once per login session. They
  * all use CREATE TABLE IF NOT EXISTS / insert-if-missing, so running them
@@ -26,7 +29,7 @@
  */
 
 if (!defined("CS_SCHEMA_VERSION")) {
-    define("CS_SCHEMA_VERSION", "2026-11-29");
+    define("CS_SCHEMA_VERSION", "2026-12-10");
 }
 
 if (!function_exists("csEnsureSchema")) {
@@ -185,6 +188,13 @@ if (!function_exists("csEnsureSchema")) {
             // (e.g. no TRIGGER permission) does not stop the admin site.
             require_once __DIR__ . "/bans.php";
             csEnsureBanTriggers($conn);
+
+            // New report categories and the community points tables
+            // (partial/rewards_core.php, shared with the mobile API).
+            require_once __DIR__ . "/rewards_core.php";
+            if (!csEnsureRewardsSchema($conn)) {
+                return false;
+            }
 
             $_SESSION["cs_schema_version"] = CS_SCHEMA_VERSION;
             return true;

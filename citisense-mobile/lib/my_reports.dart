@@ -115,6 +115,41 @@ class ReportCategoryStyle {
         softColor: AppColors.accentSoft,
       );
     }
+    // Newer categories (report_categories.dart): same icons as the form.
+    if (lower.contains('drain') || lower.contains('flood')) {
+      return ReportCategoryStyle(
+        label: name,
+        icon: lower.contains('flood')
+            ? Icons.flood_outlined
+            : Icons.water_drop_outlined,
+        color: const Color(0xFF0284C7),
+        softColor: const Color(0xFFE0F2FE),
+      );
+    }
+    if (lower.contains('pathway')) {
+      return ReportCategoryStyle(
+        label: name,
+        icon: Icons.block_rounded,
+        color: AppColors.warning,
+        softColor: AppColors.warningSoft,
+      );
+    }
+    if (lower.contains('electric')) {
+      return ReportCategoryStyle(
+        label: name,
+        icon: Icons.electrical_services_rounded,
+        color: AppColors.danger,
+        softColor: AppColors.dangerSoft,
+      );
+    }
+    if (lower.contains('noise')) {
+      return ReportCategoryStyle(
+        label: name,
+        icon: Icons.volume_up_outlined,
+        color: const Color(0xFF0F766E),
+        softColor: const Color(0xFFE6F4F1),
+      );
+    }
     return ReportCategoryStyle(
       label: name.isEmpty || lower == 'others' || lower == 'other'
           ? 'Other Issue'
@@ -1207,6 +1242,18 @@ class ReportDetailsPage extends StatelessWidget {
               ),
 
               // ------------------------------------------------
+              // COMMUNITY POINTS of this report (rewards_core.php)
+              // ------------------------------------------------
+              if (report.containsKey('points')) ...[
+                const SizedBox(height: 14),
+                _buildDetailRow(
+                  icon: Icons.emoji_events_outlined,
+                  title: 'Points earned',
+                  value: _pointsText(report),
+                ),
+              ],
+
+              // ------------------------------------------------
               // FEEDBACK (after resolved) + UPDATES
               // ------------------------------------------------
               ReportEngagementSection(
@@ -1383,6 +1430,16 @@ class ReportDetailsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// "+10 points · Main report" (or "0 points · Waiting for review").
+  static String _pointsText(Map<String, dynamic> report) {
+    final points = int.tryParse(report['points']?.toString() ?? '') ?? 0;
+    final label = report['pointsLabel']?.toString().trim() ?? '';
+    final amount = points > 0
+        ? '+$points ${points == 1 ? 'point' : 'points'}'
+        : '0 points';
+    return label.isEmpty ? amount : '$amount · $label';
   }
 
   Widget _buildDetailRow({

@@ -170,8 +170,12 @@
     function categoryIcon(category) {
         const name = String(category || "").toLowerCase();
         if (name.includes("waste") || name.includes("garbage") || name.includes("trash")) return "bi-trash3";
+        if (name.includes("flood")) return "bi-water";
+        if (name.includes("drain") || name.includes("water")) return "bi-droplet";
+        if (name.includes("pathway") || name.includes("sidewalk")) return "bi-sign-stop";
+        if (name.includes("electric") || name.includes("post")) return "bi-lightning-charge";
+        if (name.includes("noise")) return "bi-volume-up";
         if (name.includes("light")) return "bi-lightbulb";
-        if (name.includes("drain") || name.includes("flood") || name.includes("water")) return "bi-droplet";
         if (name.includes("road") || name.includes("pothole")) return "bi-cone-striped";
         if (name.includes("tree") || name.includes("vegetation")) return "bi-tree";
         return "bi-exclamation-diamond";

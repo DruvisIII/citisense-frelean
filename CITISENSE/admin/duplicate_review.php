@@ -60,6 +60,7 @@ try {
     require_once __DIR__ . "/partial/schema.php";
     require_once __DIR__ . "/partial/duplicates.php";
     require_once __DIR__ . "/partial/duplicate_links.php";
+    require_once __DIR__ . "/partial/points.php";
 
     if (!csEnsureSchema($conn)) {
         reviewResponse(500, ["success" => false, "message" => "The database update is needed before decisions can be saved."]);
@@ -134,6 +135,7 @@ try {
         }
         csSyncLinkedDuplicates($conn, $barangayID, $usedMain, $adminID, $message, true, [$reportID]);
         $conn->commit();
+        csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
 
         reviewResponse(200, [
             "success" => true,
@@ -166,6 +168,7 @@ try {
     }
 
     $conn->commit();
+    csRecalculatePoints($conn, $barangayID, $adminID); // community points (partial/points.php)
 
     reviewResponse(200, [
         "success" => true,

@@ -16,6 +16,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:citisense/friendly_errors.dart';
+import 'package:citisense/report_categories.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -129,13 +130,12 @@ class _ReportIssueOverlayState extends State<ReportIssueOverlay> {
     AiInsightsPreference.isEnabled().then((enabled) {
       if (mounted) setState(() => _aiEnabled = enabled);
     });
+    // Category IDs as saved in the database (report_categories.dart).
+    ReportCategoryIds.load();
   }
 
-  final List<String> _categories = [
-    'Waste Accumulation',
-    'Road Potholes',
-    'Others',
-  ];
+  /// Categories offered in the form (report_categories.dart).
+  final List<String> _categories = reportCategoryNames;
 
   // ============================================================
   // DISPOSE
@@ -641,11 +641,15 @@ class _ReportIssueOverlayState extends State<ReportIssueOverlay> {
 
       // Match the returned category with CitiSense categories.
       // Keep the legacy "Potholes" alias for response compatibility.
+      // Only categories the AI was trained on can be suggested; the
+      // newer ones (Flooding, Noise Disturbance, ...) are chosen by the
+      // resident, so anything else becomes "Others".
       final String normalizedCategory;
 
       if (predictedCategory == 'Potholes') {
         normalizedCategory = 'Road Potholes';
-      } else if (_categories.contains(predictedCategory)) {
+      } else if (reportCategoryNamed(predictedCategory)?.aiDetectable ??
+          false) {
         normalizedCategory = predictedCategory;
       } else {
         normalizedCategory = 'Others';
@@ -826,21 +830,7 @@ class _ReportIssueOverlayState extends State<ReportIssueOverlay> {
   // GET CATEGORY ID
   // ============================================================
 
-  String _getCategoryId(String category) {
-    switch (category) {
-      case 'Waste Accumulation':
-        return 'CATE001';
-
-      case 'Road Potholes':
-        return 'CATE003';
-
-      case 'Others':
-        return 'CATE004';
-
-      default:
-        return 'CATE004';
-    }
-  }
+  String _getCategoryId(String category) => ReportCategoryIds.idFor(category);
 
   // ============================================================
   // SUBMIT REPORT
@@ -972,6 +962,7 @@ class _ReportIssueOverlayState extends State<ReportIssueOverlay> {
       // GET CATEGORY ID
       // --------------------------------------------------------
 
+      await ReportCategoryIds.load(); // quick: loaded when the form opened
       final String categoryID = _getCategoryId(_selectedCategory!);
 
       // --------------------------------------------------------
@@ -1336,18 +1327,8 @@ class _ReportIssueOverlayState extends State<ReportIssueOverlay> {
   // CATEGORY ICON
   // ============================================================
 
-  IconData _categoryIcon(String? category) {
-    switch (category) {
-      case 'Waste Accumulation':
-        return Icons.delete_outline;
-      case 'Road Potholes':
-        return Icons.warning_amber_rounded;
-      case 'Others':
-        return Icons.more_horiz_rounded;
-      default:
-        return Icons.category_outlined;
-    }
-  }
+  IconData _categoryIcon(String? category) =>
+      reportCategoryNamed(category)?.icon ?? Icons.category_outlined;
 
   // ============================================================
   // SECTION TITLE

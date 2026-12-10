@@ -352,8 +352,20 @@ if (!function_exists("csEscape")) {
         if (str_contains($name, "pothole") || str_contains($name, "road")) {
             return "bi-cone-striped";
         }
-        if (str_contains($name, "drain") || str_contains($name, "flood")) {
+        if (str_contains($name, "flood")) {
+            return "bi-water";
+        }
+        if (str_contains($name, "drain")) {
             return "bi-droplet-half";
+        }
+        if (str_contains($name, "pathway") || str_contains($name, "sidewalk")) {
+            return "bi-sign-stop";
+        }
+        if (str_contains($name, "electric") || str_contains($name, "post")) {
+            return "bi-lightning-charge";
+        }
+        if (str_contains($name, "noise")) {
+            return "bi-volume-up";
         }
 
         return "bi-three-dots";
