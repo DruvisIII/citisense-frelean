@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -64,6 +65,7 @@ class SlidingToggle extends StatelessWidget {
     this.boxShadow,
     this.indicatorShadow,
     this.animate = true,
+    this.scaleDownToFit = false,
   });
 
   /// Settings style: light grey track, white indicator.
@@ -73,7 +75,8 @@ class SlidingToggle extends StatelessWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.animate = true,
-  }) : backgroundColor = AppColors.surfaceMuted,
+  }) : scaleDownToFit = false,
+       backgroundColor = AppColors.surfaceMuted,
        indicatorColor = Colors.white,
        selectedTextColor = AppColors.ink,
        unselectedTextColor = AppColors.textSecondary,
@@ -111,6 +114,9 @@ class SlidingToggle extends StatelessWidget {
   /// the change itself is heavy, e.g. Font Size re-lays out the app).
   final bool animate;
 
+  /// True: a long label shrinks to fit its option instead of being cut off.
+  final bool scaleDownToFit;
+
   @override
   Widget build(BuildContext context) {
     final count = labels.length;
@@ -126,6 +132,31 @@ class SlidingToggle extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final itemWidth = constraints.maxWidth / count;
+          // scaleDownToFit: one text size for every label, small enough
+          // for the longest one to fit its option.
+          var labelSize = fontSize;
+          if (scaleDownToFit) {
+            final scaler = MediaQuery.textScalerOf(context);
+            for (final label in labels) {
+              final width = (TextPainter(
+                text: TextSpan(
+                  text: label,
+                  style: TextStyle(
+                    fontFamily: appHeadingFontFamily,
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                textDirection: TextDirection.ltr,
+                textScaler: scaler,
+                maxLines: 1,
+              )..layout()).width;
+              final room = itemWidth - 8;
+              if (width > room && width > 0) {
+                labelSize = math.min(labelSize, fontSize * room / width);
+              }
+            }
+          }
           return Stack(
             children: [
               AnimatedPositioned(
@@ -167,19 +198,29 @@ class SlidingToggle extends StatelessWidget {
                               curve: AppMotion.curve,
                               style: TextStyle(
                                 fontFamily: appHeadingFontFamily,
-                                fontSize: fontSize,
+                                fontSize: labelSize,
                                 fontWeight: FontWeight.w700,
                                 color: i == index
                                     ? selectedTextColor
                                     : unselectedTextColor,
                               ),
-                              child: Text(
-                                labels[i],
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.fade,
-                                textAlign: TextAlign.center,
-                              ),
+                              child: scaleDownToFit
+                                  ? FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        labels[i],
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    )
+                                  : Text(
+                                      labels[i],
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                      textAlign: TextAlign.center,
+                                    ),
                             ),
                           ),
                         ),
@@ -231,6 +272,20 @@ class CitiPageHeader extends StatelessWidget {
   /// The page's top padding, which the scenery also fills.
   static const double topPadding = 24;
 
+  static const _eyebrowStyle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+    fontFamily: appFontFamily,
+  );
+
+  static const _descriptionStyle = TextStyle(
+    fontSize: 14,
+    height: 1.55,
+    color: AppColors.textSecondary,
+    fontFamily: appFontFamily,
+  );
+
   /// Space between the header and the first card or control under it, the
   /// same on My Reports, Notifications and Settings so the cards do not
   /// jump when switching tabs.
@@ -243,6 +298,20 @@ class CitiPageHeader extends StatelessWidget {
         final width = constraints.maxWidth;
         // Same fractions Home always used (of the full page width).
         final pageWidth = width + 40;
+
+        // As many description lines as fit under the title (4 at most), so
+        // large text ends with "…" instead of being cut off mid-line.
+        final scaler = MediaQuery.textScalerOf(context);
+        double lineHeight(TextStyle style) => (TextPainter(
+          text: TextSpan(text: 'Ag', style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout()).height;
+        final descriptionRoom =
+            heroHeight - 10 - lineHeight(_eyebrowStyle) - 1 - 46 - 11;
+        final descriptionLines =
+            (descriptionRoom / lineHeight(_descriptionStyle)).floor().clamp(1, 4);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,12 +357,7 @@ class CitiPageHeader extends StatelessWidget {
                           eyebrow ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                            fontFamily: appFontFamily,
-                          ),
+                          style: _eyebrowStyle,
                         ),
                         const SizedBox(height: 1),
                         SizedBox(
@@ -323,14 +387,9 @@ class CitiPageHeader extends StatelessWidget {
                           width: pageWidth * .46,
                           child: Text(
                             description,
-                            maxLines: 4,
+                            maxLines: descriptionLines,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.55,
-                              color: AppColors.textSecondary,
-                              fontFamily: appFontFamily,
-                            ),
+                            style: _descriptionStyle,
                           ),
                         ),
                       ],

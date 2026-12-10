@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -388,8 +389,10 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
               selectedIndex: _tab,
               onChanged: (index) => setState(() => _tab = index),
               boxShadow: AppShadows.soft,
-              // Three options: slightly smaller text so the labels fit.
+              // Three options: slightly smaller text so the labels fit,
+              // and "All Leaderboard" shrinks a little on small phones.
               fontSize: 12.5,
+              scaleDownToFit: true,
             ),
             const SizedBox(height: 20),
             AppMotion.fadeSwitcher(

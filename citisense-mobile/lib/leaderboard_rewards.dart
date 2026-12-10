@@ -225,9 +225,39 @@ class _RewardsBalanceCard extends StatelessWidget {
 
   final RewardsData data;
 
+  static const _labelStyle = TextStyle(
+    fontFamily: appFontFamily,
+    fontSize: 13,
+    color: AppColors.textSecondary,
+  );
+  static const _valueStyle = TextStyle(
+    fontFamily: appHeadingFontFamily,
+    fontSize: 26,
+    height: 1.15,
+    fontWeight: FontWeight.w900,
+    color: AppColors.ink,
+  );
+
   @override
   Widget build(BuildContext context) {
     final usable = data.available < 0 ? 0 : data.available;
+    final scaler = MediaQuery.textScalerOf(context);
+    double widthOf(String text, TextStyle style) => (TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout()).width;
+
+    final notes = Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _BalanceNote(value: data.earned, label: 'earned'),
+        const SizedBox(height: 4),
+        _BalanceNote(value: data.spent, label: 'used'),
+      ],
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -235,79 +265,109 @@ class _RewardsBalanceCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.warningSoft,
-            child: Icon(
-              Icons.redeem_rounded,
-              color: AppColors.warning,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Points you can use',
-                  style: TextStyle(
-                    fontFamily: appFontFamily,
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Side by side when everything fits on one line each; on a
+          // small phone or with large text, "earned · used" goes below.
+          final left = math.max(
+            widthOf('Available points', _labelStyle),
+            widthOf('$usable', _valueStyle),
+          );
+          final right = math.max(
+            widthOf('${data.earned} earned', _BalanceNote.style),
+            widthOf('${data.spent} used', _BalanceNote.style),
+          );
+          final sideBySide =
+              48 + 14 + left + 12 + right <= constraints.maxWidth;
+
+          return Row(
+            children: [
+              const CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.warningSoft,
+                child: Icon(
+                  Icons.redeem_rounded,
+                  color: AppColors.warning,
+                  size: 24,
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '$usable',
-                    style: const TextStyle(
-                      fontFamily: appHeadingFontFamily,
-                      fontSize: 26,
-                      height: 1.15,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.ink,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Available points',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _labelStyle,
                     ),
-                  ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text('$usable', style: _valueStyle),
+                    ),
+                    if (!sideBySide) ...[
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _BalanceNote(value: data.earned, label: 'earned'),
+                            const Text(
+                              '  ·  ',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                            _BalanceNote(value: data.spent, label: 'used'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
+              if (sideBySide) ...[const SizedBox(width: 12), notes],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// "6 earned" / "0 used" beside the available points.
+class _BalanceNote extends StatelessWidget {
+  const _BalanceNote({required this.value, required this.label});
+
+  final int value;
+  final String label;
+
+  static const style = TextStyle(
+    fontFamily: appFontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$value ',
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
             ),
           ),
-          const SizedBox(width: 10),
-          // Flexible: on a small phone with large text the numbers wrap
-          // instead of squeezing "Points you can use".
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${data.earned} earned',
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    fontFamily: appFontFamily,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '${data.spent} used on rewards',
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    fontFamily: appFontFamily,
-                    fontSize: 12.5,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          TextSpan(text: label),
         ],
       ),
+      maxLines: 1,
+      style: style,
     );
   }
 }
@@ -530,10 +590,10 @@ class _RedeemButton extends StatelessWidget {
                 ),
               )
             : Icon(icon, size: 19),
-        label: Text(
-          busy ? 'Redeeming…' : label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        // Shrinks a little on small phones instead of cutting the words.
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(busy ? 'Redeeming…' : label, maxLines: 1),
         ),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,

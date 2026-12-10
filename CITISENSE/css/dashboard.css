@@ -220,14 +220,14 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 12px;
 }
 
 .dash-category-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .dash-category-row span {
@@ -251,7 +251,7 @@
 }
 
 .dash-bar {
-    height: 10px;
+    height: 8px;
     border-radius: var(--cs-radius-pill);
     background: var(--cs-primary-soft);
     overflow: hidden;
@@ -357,6 +357,25 @@ body.dash-map-open {
     .dash-side {
         display: grid;
         grid-template-columns: 1fr 1fr;
+    }
+
+    /* Side by side, both cards are as tall as the taller one: the map
+       grows to fill its card instead of leaving empty space below it. */
+    .dash-side > .cs-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dash-side .dash-map-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dash-side .dash-map {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 280px;
     }
 }
 

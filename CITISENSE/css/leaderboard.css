@@ -74,6 +74,12 @@
     margin-top: 24px;
 }
 
+/* Icon, number and label start on the same lines in every tile, even
+   when a label wraps to a second line (the tiles stay equally tall). */
+.lb-stats .cs-stat {
+    align-items: flex-start;
+}
+
 .lb-tone-gold {
     background: var(--lb-gold-bg);
     color: var(--lb-gold);
@@ -363,9 +369,25 @@
         white-space: normal;
     }
 
+    /* The two tabs side by side, sharing the width. */
+    .lb-main .users-tabs {
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 12px 12px 0;
+    }
+
     .lb-main .users-tab {
-        padding: 0 10px;
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 0 8px;
         white-space: nowrap;
+    }
+
+    /* "How do residents earn points?" stays beside its icon. */
+    .lb-earn strong {
+        flex: 1 1 calc(100% - 40px);
+        min-width: 0;
     }
 
     .lb-stats .cs-stat:last-child {
@@ -381,5 +403,24 @@
     .cs-table .lb-points-col {
         width: auto;
         text-align: left;
+    }
+}
+
+/* Small phones: tab icons hidden; a long tab name may use two lines. */
+@media (max-width: 400px) {
+    .lb-main .users-tab > .bi {
+        display: none;
+    }
+
+    .lb-main .users-tab {
+        gap: 6px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .lb-main .users-tab-count {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 }

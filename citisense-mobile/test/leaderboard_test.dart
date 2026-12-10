@@ -420,7 +420,7 @@ void main() {
       // The ready banner on the Your points card.
       expect(find.text('You have enough points for a reward!'), findsOneWidget);
       await showRewards(tester);
-      expect(find.text('Points you can use'), findsOneWidget);
+      expect(find.text('Available points'), findsOneWidget);
       expect(find.text('Eco Bag'), findsWidgets);
       expect(find.text('3 left'), findsOneWidget);
       expect(find.text('2 left'), findsOneWidget);
@@ -456,7 +456,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Points you can use'), findsOneWidget);
+      expect(find.text('Available points'), findsOneWidget);
     }, () => MockClient((_) async => _board(rewards: _rewards())));
   });
 

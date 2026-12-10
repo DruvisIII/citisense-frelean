@@ -766,7 +766,7 @@ function rwFormFields(string $prefix, string $token): void
 ?>
 
 <!-- ADD -->
-<div class="cs-modal" id="rwCreateModal" role="dialog" aria-modal="true" aria-labelledby="rwCreateTitle">
+<div class="cs-modal rw-modal" id="rwCreateModal" role="dialog" aria-modal="true" aria-labelledby="rwCreateTitle">
     <div class="cs-modal-dialog">
         <form method="POST" action="rewards.php" enctype="multipart/form-data">
             <input type="hidden" name="action" value="create">
@@ -791,7 +791,7 @@ function rwFormFields(string $prefix, string $token): void
 </div>
 
 <!-- EDIT -->
-<div class="cs-modal" id="rwEditModal" role="dialog" aria-modal="true" aria-labelledby="rwEditTitle">
+<div class="cs-modal rw-modal" id="rwEditModal" role="dialog" aria-modal="true" aria-labelledby="rwEditTitle">
     <div class="cs-modal-dialog">
         <form method="POST" action="rewards.php" enctype="multipart/form-data">
             <input type="hidden" name="action" value="update">

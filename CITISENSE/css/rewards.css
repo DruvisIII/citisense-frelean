@@ -5,7 +5,19 @@
    styles. Only the reward cards and the form extras are defined here.
    ========================================================================== */
 
-/* Four tiles: keep them in equal columns on phones too. */
+/* Four tiles: one row on wide screens, two rows of two below that (never
+   three and a lonely fourth). */
+.rw-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+    .rw-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Keep them in equal columns on phones too. */
 @media (max-width: 640px) {
     .rw-stats .cs-stat:last-child {
         grid-column: auto;
@@ -16,7 +28,7 @@
 
 .rw-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
     padding: 20px;
 }
@@ -259,9 +271,52 @@
     }
 }
 
-/* Very small phones: text only, so the three buttons still fit. */
+/* Narrow cards: text only, so the three buttons still fit. */
+.rw-card {
+    container-type: inline-size;
+}
+
+@container (max-width: 330px) {
+    .rw-actions .cs-btn .bi {
+        display: none;
+    }
+}
+
 @media (max-width: 359px) {
     .rw-actions .cs-btn .bi {
         display: none;
+    }
+}
+
+/* Claims search: the search box gets its own row before it gets squeezed. */
+@media (max-width: 1000px) {
+    .rw-search .users-search-row .cs-input-icon {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+/* Add / Edit reward window on phones: button labels stay on one line. */
+@media (max-width: 640px) {
+    .rw-modal .cs-modal-footer .cs-btn,
+    .rw-photo-pick .cs-btn {
+        padding: 0 12px;
+        white-space: nowrap;
+    }
+
+    .rw-photo-pick {
+        flex-wrap: wrap;
+    }
+}
+
+/* Very small phones: the two buttons one above the other, full width. */
+@media (max-width: 400px) {
+    .rw-modal .cs-modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .rw-modal .cs-modal-footer .cs-btn {
+        width: 100%;
     }
 }
