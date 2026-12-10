@@ -220,14 +220,14 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 15px;
 }
 
 .dash-category-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
 }
 
 .dash-category-row span {
@@ -251,7 +251,7 @@
 }
 
 .dash-bar {
-    height: 8px;
+    height: 9px;
     border-radius: var(--cs-radius-pill);
     background: var(--cs-primary-soft);
     overflow: hidden;
