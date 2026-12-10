@@ -214,6 +214,60 @@ if (!function_exists("csPointValues")) {
         return $rows;
     }
 
+    /**
+     * Points history of ONE resident (newest first), from points_log.
+     * Only rows of $userID are read; the caller must pass the
+     * authenticated user's ID (get_leaderboard.php does).
+     * Each row: reportID, categoryName, change, pointsAfter, label, reason, date.
+     */
+    function csUserPointsHistory(mysqli $conn, string $userID, int $limit = 100): array
+    {
+        if ($userID === "" || !csEnsureRewardsSchema($conn)) {
+            return [];
+        }
+
+        $limit = max(1, min($limit, 500));
+        $stmt = $conn->prepare(
+            "SELECT logID, reportID, pointsChange, pointsAfter, classification, reason, createdAt
+             FROM points_log
+             WHERE userID = ?
+             ORDER BY createdAt DESC, logID DESC
+             LIMIT $limit"
+        );
+        $stmt->bind_param("s", $userID);
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+
+        // Type of issue of each report (a separate query: only existing tables are joined).
+        $categories = [];
+        $ids = array_values(array_unique(array_map(static fn($r) => (string) $r["reportID"], $rows)));
+        if ($ids) {
+            $marks = implode(",", array_fill(0, count($ids), "?"));
+            $stmt = $conn->prepare(
+                "SELECT r.reportID, c.categoryName FROM reports r
+                 LEFT JOIN categories c ON c.categoryID = r.categoryID
+                 WHERE r.userID = ? AND r.reportID IN ($marks)"
+            );
+            $stmt->bind_param("s" . str_repeat("s", count($ids)), $userID, ...$ids);
+            $stmt->execute();
+            foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+                $categories[(string) $row["reportID"]] = (string) ($row["categoryName"] ?? "");
+            }
+            $stmt->close();
+        }
+
+        return array_map(static fn($row) => [
+            "reportID" => (string) $row["reportID"],
+            "categoryName" => $categories[(string) $row["reportID"]] ?? "",
+            "change" => (int) $row["pointsChange"],
+            "pointsAfter" => (int) $row["pointsAfter"],
+            "label" => csPointClassLabel((string) $row["classification"]),
+            "reason" => (string) $row["reason"],
+            "date" => (string) $row["createdAt"],
+        ], $rows);
+    }
+
     /** Points of each given report: [reportID => ["points", "classification", "label", "mainReportID"]]. */
     function csReportPointsMap(mysqli $conn, array $reportIDs): array
     {

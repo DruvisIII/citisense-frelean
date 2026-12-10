@@ -11,6 +11,8 @@
  *     "me": { "rank": 2, "points": 13, "reports": 2 },      rank null = no points yet
  *     "leaders": [ { "rank", "userID", "firstName", "lastName", "profilePic",
  *                    "points", "reports", "isMe" }, ... ]   best first, at most 50
+ *     "myHistory": [ { "reportID", "categoryName", "change", "pointsAfter",
+ *                      "label", "reason", "date" }, ... ]  newest first
  *   }
  * }
  *
@@ -45,6 +47,7 @@ require_once __DIR__ . "/auth.php";
 citisense_require_user($conn, $userID);
 
 require_once __DIR__ . "/rewards_core.php";
+require_once __DIR__ . "/time_helpers.php"; // citisense_iso_time()
 
 const LEADERBOARD_SIZE = 50;
 
@@ -91,6 +94,13 @@ try {
             "pointValues" => csPointValues(),
             "me" => $me,
             "leaders" => $leaders,
+            // Private: only the logged-in resident's own history. $userID is
+            // the user whose session token was checked above
+            // (citisense_require_user), never another resident's.
+            "myHistory" => array_map(static function (array $entry) use ($conn): array {
+                $entry["date"] = citisense_iso_time($conn, $entry["date"]);
+                return $entry;
+            }, csUserPointsHistory($conn, $userID)),
         ],
     ]);
 } catch (Throwable $error) {
