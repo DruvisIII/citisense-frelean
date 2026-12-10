@@ -11,6 +11,10 @@
     text-align: right;
 }
 
+.cs-table .lb-count-col {
+    text-align: center;
+}
+
 .lb-rank {
     display: inline-flex;
     align-items: center;
@@ -60,6 +64,7 @@
 
 @media (max-width: 640px) {
     .cs-table .lb-rank-col,
+    .cs-table .lb-count-col,
     .cs-table .lb-points-col {
         width: auto;
         text-align: left;

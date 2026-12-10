@@ -56,7 +56,7 @@ $values = csPointValues();
 $totalPoints = array_sum(array_column($leaders, "points"));
 
 $pageTitle = "Leaderboard";
-$pageStyles = ["users.css", "leaderboard.css"];
+$pageStyles = ["users.css", "reports.css", "leaderboard.css"]; // reports.css: report details panel
 include __DIR__ . "/partial/head.php";
 ?>
 <body>
@@ -102,7 +102,7 @@ include __DIR__ . "/partial/head.php";
                         <tr>
                             <th scope="col" class="lb-rank-col">Rank</th>
                             <th scope="col">Resident</th>
-                            <th scope="col">Reports counted</th>
+                            <th scope="col" class="lb-count-col">Reports counted</th>
                             <th scope="col" class="lb-points-col">Points</th>
                         </tr>
                     </thead>
@@ -141,7 +141,7 @@ include __DIR__ . "/partial/head.php";
                                         </span>
                                     </a>
                                 </td>
-                                <td data-label="Reports counted"><?= number_format((int) $row["reports"]) ?></td>
+                                <td data-label="Reports counted" class="lb-count-col"><?= number_format((int) $row["reports"]) ?></td>
                                 <td data-label="Points" class="lb-points-col">
                                     <strong class="lb-points"><?= number_format((int) $row["points"]) ?></strong>
                                 </td>
@@ -189,7 +189,8 @@ include __DIR__ . "/partial/head.php";
                                 <td data-label="When"><?= csEscape(csDate($log["createdAt"], "M j, Y · g:i A", "—")) ?></td>
                                 <td data-label="Resident"><?= csEscape($name !== "" ? $name : (string) $log["userID"]) ?></td>
                                 <td data-label="Report">
-                                    <a class="users-link" href="<?= csEscape(csUrl("reports.php", ["open" => (string) $log["reportID"]])) ?>"><?= csEscape((string) $log["reportID"]) ?></a>
+                                    <?php /* Opens the shared report details panel here (partial/report_drawer.php). */ ?>
+                                    <a class="users-link" <?= csViewReportAttrs($log["reportID"]) ?>><?= csEscape((string) $log["reportID"]) ?></a>
                                 </td>
                                 <td data-label="Reason"><?= csEscape((string) $log["reason"]) ?></td>
                                 <td data-label="Change" class="lb-points-col">
@@ -212,6 +213,9 @@ include __DIR__ . "/partial/head.php";
     <?php include __DIR__ . "/partial/footer.php"; ?>
 </main>
 
+<?php include __DIR__ . "/partial/report_drawer.php"; ?>
+
 <?php include __DIR__ . "/partial/scripts.php"; ?>
+<?php include __DIR__ . "/partial/report_drawer_scripts.php"; ?>
 </body>
 </html>
