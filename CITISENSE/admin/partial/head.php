@@ -13,7 +13,7 @@ require_once __DIR__ . "/helpers.php";
 $pageTitle = $pageTitle ?? "Admin";
 $pageStyles = $pageStyles ?? [];
 $pageHead = $pageHead ?? "";
-$csAssetVersion = "3.0";
+$csAssetVersion = "3.1";
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -1,7 +1,262 @@
 /* ==========================================================================
    CitiSense Admin — Leaderboard (leaderboard.php)
-   Uses the Residents page styles (users.css) for avatars and the total box.
+   Uses the Residents page styles (users.css) for the tabs, search and
+   avatars, and the shared stat tiles, badges and cards (citisense.css).
    ========================================================================== */
+
+/* Gold, silver and bronze (same as the app's podium) */
+:root {
+    --lb-gold: #d4a017;
+    --lb-gold-bg: #fdf6e3;
+    --lb-silver: #94a3b8;
+    --lb-silver-bg: #f1f5f9;
+    --lb-bronze: #b87333;
+    --lb-bronze-bg: #f9efe6;
+}
+
+/* Header: text on the left, mascot with a trophy on the right ------------- */
+
+.lb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.lb-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.lb-header p {
+    margin-top: 6px;
+    max-width: 720px;
+    font-size: 17px;
+    color: var(--cs-muted);
+}
+
+.lb-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.lb-header-actions .cs-location-chip {
+    margin-top: 0;
+}
+
+.lb-mascot {
+    position: relative;
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.lb-mascot img {
+    display: block;
+    width: 100%;
+}
+
+.lb-mascot i {
+    position: absolute;
+    top: 2px;
+    right: -6px;
+    font-size: 40px;
+    color: var(--lb-gold);
+    filter: drop-shadow(0 2px 3px rgba(15, 30, 70, 0.18));
+}
+
+/* Summary tiles ------------------------------------------------------------ */
+
+.lb-stats {
+    margin-top: 24px;
+}
+
+.lb-tone-gold {
+    background: var(--lb-gold-bg);
+    color: var(--lb-gold);
+}
+
+.lb-stat-text {
+    min-width: 0;
+}
+
+.lb-stat-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 24px;
+}
+
+/* How residents earn points ----------------------------------------------- */
+
+.lb-earn {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-top: 16px;
+    padding: 16px 20px;
+}
+
+.lb-earn > i {
+    font-size: 18px;
+    color: var(--cs-primary);
+}
+
+.lb-earn strong {
+    margin-right: 4px;
+    color: var(--cs-navy);
+}
+
+/* Top residents ------------------------------------------------------------ */
+
+.lb-top {
+    margin-top: 24px;
+}
+
+.lb-top-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.lb-top-card {
+    --medal: var(--cs-primary);
+    --medal-bg: var(--cs-primary-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 20px 16px 18px;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-top: 4px solid var(--medal);
+    border-radius: var(--cs-radius-lg);
+    box-shadow: var(--cs-shadow);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    transition: border-color 0.15s;
+}
+
+.lb-top-card:hover {
+    border-color: var(--medal);
+}
+
+.lb-top-card.is-rank-1 { --medal: var(--lb-gold); --medal-bg: var(--lb-gold-bg); }
+.lb-top-card.is-rank-2 { --medal: var(--lb-silver); --medal-bg: var(--lb-silver-bg); }
+.lb-top-card.is-rank-3 { --medal: var(--lb-bronze); --medal-bg: var(--lb-bronze-bg); }
+
+/* First place stands out a little. */
+.lb-top-card.is-rank-1 {
+    background: linear-gradient(180deg, var(--lb-gold-bg) 0%, var(--cs-surface) 70%);
+}
+
+.lb-top-medal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--cs-radius-pill);
+    background: var(--medal-bg);
+    color: var(--cs-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.lb-top-medal i {
+    color: var(--medal);
+}
+
+.lb-top-avatar {
+    width: 64px;
+    height: 64px;
+    margin: 10px 0 6px;
+    font-size: 20px;
+    box-shadow: 0 0 0 3px var(--cs-surface), 0 0 0 6px var(--medal);
+}
+
+.lb-top-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--cs-navy);
+}
+
+.lb-top-card:hover .lb-top-name {
+    color: var(--cs-primary);
+}
+
+.lb-top-points {
+    margin-top: 6px;
+    color: var(--cs-muted);
+}
+
+.lb-top-points strong {
+    font-size: 24px;
+    color: var(--cs-primary);
+}
+
+/* Rankings / Points History ----------------------------------------------- */
+
+.lb-main {
+    margin-top: 24px;
+}
+
+.cs-table tr.lb-row-first td {
+    background: var(--lb-gold-bg);
+}
+
+.lb-share-col {
+    width: 200px;
+}
+
+.lb-share {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lb-share-bar {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--cs-radius-pill);
+    background: #eef2f7;
+}
+
+.lb-share-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cs-primary);
+}
+
+.lb-share-value {
+    min-width: 38px;
+    font-size: 14px;
+    color: var(--cs-subtle);
+    text-align: right;
+}
+
+.lb-report-link {
+    white-space: nowrap;
+    word-break: normal;
+}
+
+.lb-history-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
 
 .lb-rank-col {
     width: 90px;
@@ -46,10 +301,6 @@
     color: var(--cs-primary);
 }
 
-.lb-history {
-    margin-top: 24px;
-}
-
 .lb-change {
     font-weight: 700;
 }
@@ -62,7 +313,69 @@
     color: var(--cs-overdue-text);
 }
 
+@media (max-width: 1100px) {
+    .lb-mascot {
+        width: 130px;
+    }
+}
+
+@media (max-width: 860px) {
+    .lb-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* One per row: picture beside the details, to keep it short. */
+    .lb-top-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "avatar name points"
+            "avatar sub points"
+            "avatar medal points";
+        align-items: center;
+        gap: 2px 14px;
+        text-align: left;
+    }
+
+    .lb-top-avatar { grid-area: avatar; margin: 0; }
+    .lb-top-name { grid-area: name; }
+    .lb-top-card .cs-cell-sub { grid-area: sub; }
+    .lb-top-medal { grid-area: medal; justify-self: start; margin-top: 4px; }
+    .lb-top-points { grid-area: points; margin: 0; text-align: right; }
+    .lb-top-points strong { display: block; }
+}
+
 @media (max-width: 640px) {
+    .lb-mascot {
+        display: none;
+    }
+
+    .lb-header h1 {
+        font-size: 26px;
+    }
+
+    .lb-share-col {
+        width: auto;
+    }
+
+    /* Long badges wrap inside the card instead of running past it. */
+    .lb-earn .cs-badge {
+        white-space: normal;
+    }
+
+    .lb-main .users-tab {
+        padding: 0 10px;
+        white-space: nowrap;
+    }
+
+    .lb-stats .cs-stat:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .lb-share {
+        max-width: 260px;
+    }
+
     .cs-table .lb-rank-col,
     .cs-table .lb-count-col,
     .cs-table .lb-points-col {

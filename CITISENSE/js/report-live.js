@@ -42,7 +42,9 @@
     }
     if (!known) return;
 
-    const onReportsPage = /\/reports\.php$/.test(window.location.pathname);
+    // Pages whose list follows report statuses: Reports, and the Leaderboard
+    // (points change when a report is accepted, rejected or reopened).
+    const onReportsPage = /\/(reports|leaderboard)\.php$/.test(window.location.pathname);
     let timer = 0;
     let busy = false;
 
