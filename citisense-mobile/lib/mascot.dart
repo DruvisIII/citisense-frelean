@@ -19,7 +19,8 @@ import 'package:flutter/material.dart';
 //   sidePeek     Peeks from behind the left edge of a card. Static.
 //   sidePeekHappy  Same, with a happy face (selected card).
 //   cheer        Leaderboard. Plays once when the page opens: two
-//                jumps with both hands up, then stomps its feet with
+//                jumps with both hands up (throwing confetti at each
+//                jump), then stomps its feet with
 //                both hands over its mouth, then a thumbs-up (same
 //                still look as thumbsUp).
 // ============================================================
@@ -270,6 +271,10 @@ class _MascotPainter extends CustomPainter {
         fade(0xFF1E3A6E, 0.14));
 
     drawFigure(p, t);
+
+    if (p == 10) {
+      drawConfetti(t);
+    }
   }
 
   void drawFigure(int p, double t) {
@@ -718,6 +723,63 @@ class _MascotPainter extends CustomPainter {
       squash = 1 - 0.025 * sn.abs();
       sway = 0.03 * sn;
     }
+  }
+
+  // ============================================================
+  // CONFETTI (cheer): thrown from both raised hands at each jump take-off;
+  // the pieces fly up and out, fall, spin and fade. Same timeline as the
+  // jumps.
+  // ============================================================
+  void drawConfetti(double t) {
+    // Take-off of each jump (see setCheer: jumps start at 0.08 and 0.32).
+    const bursts = [0.116, 0.356];
+    const life = 0.34;
+    const pieces = 24;
+    final colors = [cGold, 0xFF2563EB, 0xFF1E9E55, cTongue, cBodyLight];
+
+    for (int b = 0; b < bursts.length; b++) {
+      double age = (t - bursts[b]) / life;
+      if (age <= 0 || age >= 1) {
+        continue;
+      }
+      for (int i = 0; i < pieces; i++) {
+        // Fixed "random" values per piece, so every frame agrees.
+        double r1 = rand(b * 31 + i * 3 + 1);
+        double r2 = rand(b * 31 + i * 3 + 2);
+        double r3 = rand(b * 31 + i * 3 + 3);
+
+        // Thrown from the raised hands: left hand up-left, right hand
+        // up-right (the hands are at (26, 20) and (74, 20)).
+        bool left = i.isEven;
+        double spread = (d(i ~/ 2) + r1) / d(pieces ~/ 2); // 0..1
+        double ang = left
+            ? -math.pi * (0.52 + 0.42 * spread)
+            : -math.pi * (0.48 - 0.42 * spread);
+        double speed = 70 + 45 * r2;
+        double x = (left ? 26 : 74) + math.cos(ang) * speed * age;
+        double y = 20 + math.sin(ang) * speed * age + 150 * age * age;
+        double alpha = age < 0.7 ? 1 : 1 - (age - 0.7) / 0.3;
+        int color = fade(colors[i % colors.length], alpha);
+
+        save();
+        translate(x, y);
+        rotate(r3 * math.pi * 2 + age * (6 + r3 * 8));
+        if (i % 3 == 0) {
+          circle(0, 0, 1.4, color);
+        } else {
+          // A strip that flutters (turns over) as it falls.
+          double w = 2.2 * math.cos(age * (10 + r2 * 8)).abs() + 0.5;
+          rrect(-w, -1.1, w, 1.1, 0.4, color);
+        }
+        restore();
+      }
+    }
+  }
+
+  // 0..1, the same for the same n.
+  double rand(int n) {
+    double v = math.sin(d(n) * 12.9898) * 43758.5453;
+    return v - v.floorToDouble();
   }
 
   List<double> blendArms(List<double> a, List<double> b, double k) {
