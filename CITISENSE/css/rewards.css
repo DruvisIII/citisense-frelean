@@ -55,12 +55,35 @@
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 10;
+    overflow: hidden;
     background: var(--cs-primary-softer);
 }
 
+/* Browsers without aspect-ratio (older iPad Safari): same 16:10 box. */
+@supports not (aspect-ratio: 1) {
+    .rw-photo {
+        height: 0;
+        padding-top: 62.5%;
+    }
+
+    .rw-photo > i {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Pinned to the box, so a large photo can never push it bigger (Safari
+   sizes a grid image by its own pixels otherwise). */
 .rw-photo img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
 }
 
@@ -226,7 +249,15 @@
     font-size: 24px;
 }
 
+.rw-photo-preview {
+    position: relative;
+}
+
 .rw-photo-preview img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
