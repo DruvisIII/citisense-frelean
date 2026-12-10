@@ -1,36 +1,49 @@
 # citisense-frelean
 
-A separate copy of the CitiSense projects. Nothing here changes the original
-repositories or the original database.
+A separate, independent copy of the CitiSense projects. Nothing here changes
+the original repositories, the original Railway services or the original
+database.
 
-| Folder | Copied from | Commit |
-| --- | --- | --- |
-| `CITISENSE/` (admin website) | `jhoncarl0/CITISENSE` | `f6f40e3` |
-| `citisense-mobile/` (Flutter app + `api/`) | `DruvisIII/citisense-mobile` | `172969f` |
+| Folder | What it is | Copied from | Commit |
+| --- | --- | --- | --- |
+| `CITISENSE/` | admin website (PHP) | `jhoncarl0/CITISENSE` | `f6f40e3` |
+| `citisense-mobile/` | Flutter app | `DruvisIII/citisense-mobile` | `172969f` |
+| `citisense-mobile/api/` | the app's PHP API | (same) | |
+| `tools/db-copy/` | one-time database copy (Railway service) | new | |
 
-Files were copied as-is (without the originals' git history). The only change:
-`citisense-mobile/lib/api_config.dart` no longer points to the original API
-(`citisense-api-production.up.railway.app`), because that API writes to the
-original database. Set `newApiUrl` there to this copy's own API address.
+Files were copied as-is, without the originals' git history.
 
-## Keeping it separate from the originals
+**To deploy the copy, follow [RAILWAY_SETUP.md](RAILWAY_SETUP.md).**
 
-1. **Database** – create a new MySQL database (e.g. a new Railway MySQL service),
-   then copy the data with `tools/copy_database.sh`. It only *reads* the
-   original database (`mysqldump --single-transaction`) and refuses to run if
-   the target is the original.
-2. **New services** – deploy `CITISENSE/` and `citisense-mobile/api/` as *new*
-   services (new Railway project), never by re-pointing the existing ones.
-   Give them the NEW database's `DB_HOST`, `DB_PORT`, `DB_USER`,
-   `DB_PASSWORD`, `DB_NAME`.
-3. **Other variables** – set for the new services: `CS_API_URL`,
-   `CS_MEDIA_FALLBACK_URL`, `ANNOUNCEMENT_MEDIA_BASE_URL` (pointing at the NEW
-   services), `PUSH_DISPATCH_SECRET`, `ROBOFLOW_API_KEY`, mail variables
-   (see `citisense-mobile/README.md`).
-4. **Uploads** – pictures already uploaded to the original servers' volumes
-   are not in git; copy them into the new services' upload volume if needed.
-5. **Firebase** – the app still uses Firebase project `citisense-7d9f3`
-   (`lib/firebase_options.dart`, `android/app/google-services.json`). Pushes
-   from the copy would reach the same Firebase project. For full separation
-   create a new Firebase project and run `flutterfire configure`, and change
-   the Android `applicationId` so the copy installs next to the original app.
+## What differs from the originals
+
+Only what keeps the copy separate and deployable:
+
+* `citisense-mobile/lib/api_config.dart` — no longer points to the original
+  API (`citisense-api-production.up.railway.app`, which writes to the
+  original database). Set the new API address there, or pass
+  `--dart-define=API_URL=…` when building.
+* `CITISENSE/` and `citisense-mobile/api/` each have a `Dockerfile`,
+  `docker/` (Apache + PHP settings) and `railway.json`, so each deploys as its
+  own Railway service (PHP 8.3, Apache, uploads on a volume at
+  `/app/uploads`, redeploys only when its own folder changes).
+* `media_import.php` in both PHP services — a one-time importer for the
+  pictures stored on the original servers' volumes. Switched off unless
+  `MEDIA_IMPORT_SOURCE_URL` and `MEDIA_IMPORT_KEY` are set.
+* `tools/db-copy/` — reads the original database once (read-only snapshot),
+  loads it into the new database, verifies every table/row/index/key/view/
+  trigger/routine, and refuses to write to the original server.
+
+## Still shared with the originals (by design, until you change it)
+
+* **Firebase** project `citisense-7d9f3` and Android app ID
+  `com.example.citisense`. See RAILWAY_SETUP.md step 7.2 before installing
+  the copied app on a phone that has the original app.
+* Third-party accounts whose keys you choose to reuse (Roboflow, email).
+  Reusing them changes nothing in the originals but shares their quotas.
+
+## Running locally (XAMPP)
+
+Unchanged from the originals: see `citisense-mobile/README.md` and
+`CITISENSE/REDESIGN_NOTES.md`. Use a separate local database name, not the
+original's.

@@ -1,0 +1,8 @@
+.git
+vendor
+uploads/*
+!uploads/announcements
+!uploads/announcements/README.txt
+*.sql
+*.sql.gz
+.env

@@ -1,0 +1,298 @@
+# Deploying the CitiSense copy on Railway (step by step)
+
+This guide puts the copy (admin website + mobile API + its own MySQL
+database) in a **brand-new Railway project**. The original project, its
+services, its database and its variables are only ever *looked at*, never
+changed.
+
+> **Golden rule:** everything you click "New", "Add", "Delete" or "Deploy" on
+> in this guide happens in the **new** project (`citisense-frelean`). In the
+> original project you only open the MySQL service's **Variables** tab once,
+> to copy one value (step 3.1). If a step ever asks you to change something
+> in the original project, stop.
+
+What you will end up with:
+
+| New Railway service | Built from (this repository) | Address |
+| --- | --- | --- |
+| `MySQL` | Railway's MySQL template | private only |
+| `api` (mobile app's PHP API) | `citisense-mobile/api/` | `https://<api>.up.railway.app` |
+| `admin` (admin website) | `CITISENSE/` | `https://<admin>.up.railway.app` |
+| `db-copy` (temporary, deleted after use) | `tools/db-copy/` | none |
+
+---
+
+## 0. Before you start
+
+* You need: your Railway account, and GitHub access to
+  `DruvisIII/citisense-frelean` (Railway → Account Settings → GitHub, allow
+  Railway to see this repository).
+* The code is on the branch **`claude/laughing-hopper-5w9btl`** (the
+  repository's default branch). Every service below deploys that branch.
+* A new project uses your Railway plan's usage like any other project.
+
+---
+
+## 1. Create the new project
+
+1. Railway dashboard → **New** (top right) → **Empty Project**.
+2. Click the project name (top left) → **Settings** → rename it to
+   `citisense-frelean`.
+
+Do **not** add anything to the original project.
+
+---
+
+## 2. Add the new MySQL database
+
+1. In the new project: **Create** (or right-click the canvas) → **Database**
+   → **Add MySQL**.
+2. Wait until it shows **Active**. Keep its name `MySQL` (the variables below
+   refer to it by that name).
+
+This database is empty for now; step 3 fills it.
+
+---
+
+## 3. Copy the original database into the new one
+
+The `db-copy` service reads the original database once (a read-only
+snapshot; it never writes to it), loads everything into the new `MySQL`,
+checks that every table, row, index, foreign key, view, trigger and routine
+matches, and stops. It refuses to run if the target is the original server,
+or if the target already has tables.
+
+### 3.1 Copy the original database's public address (read only)
+
+1. Open the **original** project → its **MySQL** service → **Variables** tab.
+2. Find **`MYSQL_PUBLIC_URL`**, click the eye icon, and copy the value
+   (it looks like `mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway`).
+3. Leave the original project. Don't change anything there.
+
+> If there is **no `MYSQL_PUBLIC_URL`**, the original database has public
+> networking switched off. Turning it on would change the original service,
+> so **stop here** and ask for another way (for example, a dump made from
+> your own computer).
+
+### 3.2 Run the copy
+
+1. In the **new** project: **Create** → **GitHub Repo** →
+   `DruvisIII/citisense-frelean`.
+2. Before it builds (or if it fails, that's fine), open the new service →
+   **Settings**:
+   * **Service name**: `db-copy`
+   * **Source → Branch**: `claude/laughing-hopper-5w9btl`
+   * **Source → Root Directory**: `/tools/db-copy`
+   * **Config-as-code → Railway Config File**: `/tools/db-copy/railway.json`
+3. **Variables** tab → **Raw Editor**, paste, and replace the first value
+   with what you copied in 3.1:
+
+   ```
+   SOURCE_DATABASE_URL=mysql://root:xxxx@xxxx.proxy.rlwy.net:12345/railway
+   TARGET_DATABASE_URL=${{MySQL.MYSQL_URL}}
+   ```
+
+   `${{MySQL.MYSQL_URL}}` is the **new** database (Railway fills it in; it
+   can only point to a service inside this new project).
+4. Click **Deploy** (or **Redeploy**). Open **Deployments → View logs**.
+5. Wait for these lines at the end:
+
+   ```
+   [db-copy] All N rows and every table, index, key, view, trigger and routine match.
+   [db-copy] DONE. The new database is a complete, separate copy. The original was only read.
+   ```
+
+   The service then shows **Completed** (it does not keep running).
+   If you see `ERROR`, read the message: nothing was written to the
+   original in any case. Fix the variable it names and redeploy.
+6. **Delete the `db-copy` service** (Settings → Danger → Delete service).
+   This also removes the original database's address from the new project.
+
+What the copy changes **in the new database only**: it empties
+`user_device_tokens` (phones of the original app's residents — both apps use
+the same Firebase project, so keeping them would let the copy send push
+notifications to real residents), `user_sessions` and the one-time-code
+tables. Residents simply log in again in the copied app.
+
+---
+
+## 4. Deploy the mobile API (`api`)
+
+1. **Create** → **GitHub Repo** → `DruvisIII/citisense-frelean`.
+2. Service **Settings**:
+   * **Service name**: `api`
+   * **Branch**: `claude/laughing-hopper-5w9btl`
+   * **Root Directory**: `/citisense-mobile/api`
+   * **Railway Config File**: `/citisense-mobile/api/railway.json`
+   * **Networking → Generate Domain** (if it asks for a port: `8080`).
+3. **Volume** (so photos survive redeploys): right-click the `api` service →
+   **Attach volume** → **Mount path** `/app/uploads`.
+4. **Variables** → **Raw Editor**, paste:
+
+   ```
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   ANNOUNCEMENT_MEDIA_BASE_URL=https://${{admin.RAILWAY_PUBLIC_DOMAIN}}/
+   PUSH_DISPATCH_SECRET=<make up a new long random text>
+   ```
+
+   Then add the ones the app's features need (see the original API service's
+   Variables tab for which ones it uses; copying a value changes nothing
+   there):
+
+   | Variable | What for |
+   | --- | --- |
+   | `ROBOFLOW_API_KEY` | photo classification when a report is submitted |
+   | `BREVO_API_KEY` + `MAIL_FROM_EMAIL` (or `GMAIL_SCRIPT_URL` + `GMAIL_SCRIPT_SECRET`) | OTP and password-reset emails (`citisense-mobile/README.md`) |
+   | `FEEDBACK_EMAIL` | where app feedback is emailed (default `citisensedevs@gmail.com`) |
+   | `FIREBASE_SERVICE_ACCOUNT_JSON` | push notifications — **leave it out** until step 7.2 |
+
+   Reusing the same Roboflow / email keys does not change the original, but
+   both copies then share those accounts' quotas.
+5. Deploy. Check: open `https://<api>.up.railway.app/` — it must show
+   `{"success":true,"message":"CitiSense API is running!","database":"Connected successfully"}`.
+
+---
+
+## 5. Deploy the admin website (`admin`)
+
+1. **Create** → **GitHub Repo** → `DruvisIII/citisense-frelean`.
+2. Service **Settings**:
+   * **Service name**: `admin`
+   * **Branch**: `claude/laughing-hopper-5w9btl`
+   * **Root Directory**: `/CITISENSE`
+   * **Railway Config File**: `/CITISENSE/railway.json`
+   * **Networking → Generate Domain** (port `8080` if asked).
+3. **Attach volume** → mount path `/app/uploads` (announcement pictures and
+   admin profile pictures). Leave `CS_UPLOAD_ROOT` unset.
+4. **Variables** → **Raw Editor**:
+
+   ```
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   CS_API_URL=https://${{api.RAILWAY_PUBLIC_DOMAIN}}/
+   CS_MEDIA_FALLBACK_URL=https://${{api.RAILWAY_PUBLIC_DOMAIN}}/
+   ```
+
+   If the original admin service has `CS_DB_TIMEZONE` or
+   `CS_DISPLAY_TIMEZONE`, add the same values here.
+5. Deploy, then open `https://<admin>.up.railway.app/` → the admin login page.
+   Log in with the same admin email and password as on the original site
+   (the accounts were copied).
+6. Redeploy `api` once, so `ANNOUNCEMENT_MEDIA_BASE_URL` picks up the admin
+   address created in this step.
+
+Every address above is a `${{…}}` reference to a service **in this
+project**, so the copy cannot reach the original's database or services.
+
+---
+
+## 6. Copy the old pictures (one time)
+
+Report photos, profile pictures and announcement pictures uploaded before
+the copy are files on the original services' volumes, not in the database.
+Each copied service has a switched-off importer that downloads the pictures
+named in the copied database from the original's public addresses (only
+plain GET requests, like opening the picture in a browser) into its own
+volume.
+
+1. On **both** `api` and `admin` (new project), add two variables:
+
+   ```
+   MEDIA_IMPORT_SOURCE_URL=https://<ORIGINAL api>.up.railway.app/ https://<ORIGINAL admin>.up.railway.app/
+   MEDIA_IMPORT_KEY=<make up a long random text>
+   ```
+
+   (The original addresses are on the original services' Settings →
+   Networking. You are only copying the address.)
+2. After both redeploy, open in your browser:
+   * `https://<NEW api>.up.railway.app/media_import.php?key=<MEDIA_IMPORT_KEY>`
+   * `https://<NEW admin>.up.railway.app/admin/media_import.php?key=<MEDIA_IMPORT_KEY>`
+3. Each shows a small report. If `"done": false`, open it again until it
+   says `"done": true`. `failed_list` names pictures that no longer exist on
+   the original (they are skipped).
+4. **Delete both variables** from both services. The importer is then
+   switched off again (the addresses answer "404").
+
+---
+
+## 7. The Flutter app
+
+### 7.1 Point it at the new API
+
+Either edit `citisense-mobile/lib/api_config.dart` and replace
+`https://CHANGE-ME-frelean-api.up.railway.app` with your new API address
+(no slash at the end), or keep the file and pass it when building:
+
+```bash
+flutter build apk --dart-define=API_URL=https://<NEW api>.up.railway.app
+```
+
+### 7.2 Before installing it on a phone that has the original app
+
+The copy still has the original's Android app ID (`com.example.citisense`)
+and Firebase project (`citisense-7d9f3`). Installed on a phone that has the
+original app, it would **replace** the original app there. To make it a
+separate app:
+
+1. Create a **new** Firebase project (e.g. `citisense-frelean`) at
+   https://console.firebase.google.com.
+2. In `citisense-mobile/android/app/build.gradle.kts` change
+   `applicationId` (and `namespace`) to e.g. `com.citisense.frelean`.
+3. In `citisense-mobile/`, run `flutterfire configure --project=<new project id>`
+   (it replaces `lib/firebase_options.dart` and
+   `android/app/google-services.json`).
+4. In the new Firebase project: Project settings → Service accounts →
+   **Generate new private key**, and put the whole file into the `api`
+   service's `FIREBASE_SERVICE_ACCOUNT_JSON` variable. Push notifications
+   then work in the copy and can never reach the original app's phones.
+
+Until then, leave `FIREBASE_SERVICE_ACCOUNT_JSON` unset: the copy works
+fully, just without push notifications.
+
+---
+
+## 8. Test the deployment
+
+1. `https://<NEW api>/` → `"database":"Connected successfully"`.
+2. Admin site: log in, open Dashboard, Reports, Users, Announcements,
+   Messages, Analytics. All load and show the copied data.
+3. Open a report that has a photo: the photo loads (from the new API).
+4. App (built in step 7): log in as a resident → My Reports shows the copied
+   reports with photos → submit a new report with a photo.
+5. Admin site: the new report appears. Accept it.
+6. App: the report shows **In Progress** and a notification appears.
+7. Check the original is untouched: the new report and the status change are
+   **not** in the original admin site.
+
+---
+
+## 9. Working on the copy from now on
+
+* Push changes to `claude/laughing-hopper-5w9btl` of `citisense-frelean`.
+  Only the services of the new project redeploy: each one watches its own
+  folder (`railway.json`). The original services are deployed from the
+  original repositories and never see these commits.
+* Optional, as on the original: run the Overdue check every few minutes with
+  a cron service (same repository, Root Directory `/CITISENSE`, same `DB_*`
+  variables, Start Command `php cron/check_overdue.php`, Cron Schedule
+  `*/5 * * * *`), and call
+  `https://<NEW api>/push_dispatch.php?key=<PUSH_DISPATCH_SECRET>` on a
+  schedule if the original does that for push notifications.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `db-copy`: `Cannot connect to the ORIGINAL database` | `SOURCE_DATABASE_URL` must be the original's `MYSQL_PUBLIC_URL` (not `MYSQL_URL`). |
+| `db-copy`: `already has N tables` | The new database was already filled. Nothing to do; or, to start over, delete and re-add the new `MySQL` service. |
+| `Database connection failed.` on admin/api | Check the five `DB_*` variables and that the database service is named `MySQL`. |
+| Report photos don't show in the admin | `CS_MEDIA_FALLBACK_URL` must be the new API address ending in `/`. |
+| Announcement pictures don't show in the app | `ANNOUNCEMENT_MEDIA_BASE_URL` on `api` must be the new admin address; redeploy `api`. |
+| Photos disappear after a redeploy | The volume isn't mounted at exactly `/app/uploads`. |
