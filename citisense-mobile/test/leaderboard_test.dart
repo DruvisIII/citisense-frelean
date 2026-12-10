@@ -8,7 +8,10 @@ import 'package:http/testing.dart';
 import 'package:citisense/app_theme.dart';
 import 'package:citisense/leaderboard_page.dart';
 import 'package:citisense/mascot.dart';
+import 'package:citisense/my_reports.dart';
 import 'package:citisense/ui_components.dart';
+
+import 'support/app_fonts.dart';
 
 Map<String, dynamic> _leader(int rank, String id, String first, int pts,
         {bool me = false}) =>
@@ -22,6 +25,9 @@ Map<String, dynamic> _leader(int rank, String id, String first, int pts,
       'reports': 1,
       'isMe': me,
     };
+
+/// A time [age] before now, as the API sends it.
+String _ago(Duration age) => DateTime.now().toUtc().subtract(age).toIso8601String();
 
 http.Response _board({
   List<Map<String, dynamic>>? history,
@@ -52,7 +58,7 @@ http.Response _board({
               'pointsAfter': 3,
               'label': 'Duplicate report',
               'reason': 'Duplicate of report REP003 accepted',
-              'date': '2026-12-10T09:34:00+00:00',
+              'date': _ago(Duration.zero),
             },
             {
               'reportID': 'REP002',
@@ -61,7 +67,7 @@ http.Response _board({
               'pointsAfter': 3,
               'label': 'Duplicate report',
               'reason': 'Marked as a duplicate of report REP001',
-              'date': '2026-12-10T09:33:00+00:00',
+              'date': _ago(const Duration(days: 1)),
             },
           ],
     },
@@ -86,6 +92,8 @@ Future<void> _open(WidgetTester tester, {Size size = const Size(390, 1800)}) asy
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('All Leaderboard: top 3 podium, then the rest ranked', (
     tester,
   ) async {
@@ -116,23 +124,129 @@ void main() {
     }, () => MockClient((_) async => _board()));
   });
 
+  Future<void> showMyPoints(WidgetTester tester) async {
+    await tester.tap(find.text('My Points'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   testWidgets('My Points: own total, rank and history only', (tester) async {
     await http.runWithClient(() async {
       await _open(tester);
-      await tester.tap(find.text('My Points'));
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await showMyPoints(tester);
       expect(find.text('#4'), findsOneWidget);
       expect(find.text('Points history'), findsOneWidget);
-      expect(find.text('Noise Disturbance · REP005'), findsOneWidget);
+      expect(find.text('Tap a row to see the report.'), findsOneWidget);
+      // Grouped by day, newest first.
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Today')).dy,
+        lessThan(tester.getTopLeft(find.text('Yesterday')).dy),
+      );
+      // Plain words, then which report it was.
+      expect(find.text('Duplicate report accepted'), findsOneWidget);
+      expect(find.text('Noise Disturbance · '), findsOneWidget);
+      expect(find.text('REP005'), findsOneWidget);
       expect(find.text('+3'), findsOneWidget);
-      expect(find.text('Flooding · REP002'), findsOneWidget);
+      expect(find.text('Someone reported it first'), findsOneWidget);
+      expect(find.text('Flooding · '), findsOneWidget);
+      expect(find.text('REP002'), findsOneWidget);
       expect(find.text('−7'), findsOneWidget);
       // Other residents are not listed here.
       expect(find.text('Ana Test'), findsNothing);
       expect(tester.takeException(), isNull);
     }, () => MockClient((_) async => _board()));
+  });
+
+  test('Points history titles in plain words', () {
+    String title(String label, String reason) => PointsHistoryEntry(
+      reportID: 'REP001',
+      categoryName: '',
+      change: 0,
+      label: label,
+      reason: reason,
+      date: null,
+    ).title;
+    expect(title('Main report', 'Main report accepted'), 'Report accepted');
+    expect(
+      title('Main report', 'No longer a duplicate: counted as a main report'),
+      'Now the first report',
+    );
+    expect(
+      title('Duplicate report', 'Duplicate of report REP003 accepted'),
+      'Duplicate report accepted',
+    );
+    expect(
+      title('Duplicate report', 'Marked as a duplicate of report REP001'),
+      'Someone reported it first',
+    );
+    expect(title('Waiting for review', 'Report back to Pending'),
+        'Being checked again');
+    expect(title('Not accepted', 'Report not accepted'), 'Report not accepted');
+    expect(title('Not counted', 'Report removed'), 'Report removed');
+    expect(title('', ''), 'Points updated');
+  });
+
+  testWidgets('My Points: tapping a row opens that report', (tester) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      await showMyPoints(tester);
+      await tester.tap(find.text('REP002'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final details = find.byType(ReportDetailsPage);
+      expect(details, findsOneWidget);
+      expect(
+        tester.widget<ReportDetailsPage>(details).report['reportID'],
+        'REP002',
+      );
+      expect(tester.takeException(), isNull);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('get_my_reports.php')) {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': [
+              for (final id in ['REP005', 'REP002'])
+                {
+                  'reportID': id,
+                  'categoryName': 'Flooding',
+                  'statusID': 'STAT003',
+                  'statusName': 'Resolved',
+                  'displayStatus': 'Resolved',
+                  'dateReported': _ago(const Duration(days: 2)),
+                  'address': 'Lahug, Cebu City',
+                },
+            ],
+          }),
+          200,
+        );
+      }
+      return _board();
+    }));
+  });
+
+  testWidgets('My Points: friendly message when the report is gone', (
+    tester,
+  ) async {
+    await http.runWithClient(() async {
+      await _open(tester);
+      await showMyPoints(tester);
+      await tester.tap(find.text('REP002'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(ReportDetailsPage), findsNothing);
+      expect(find.text('Report REP002 is no longer available.'), findsOneWidget);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('get_my_reports.php')) {
+        return http.Response(jsonEncode({'success': true, 'data': []}), 200);
+      }
+      return _board();
+    }));
   });
 
   testWidgets('My Points: friendly message with no history yet', (

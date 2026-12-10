@@ -258,12 +258,46 @@ class MyReportsPage extends StatefulWidget {
   State<MyReportsPage> createState() => _MyReportsPageState();
 }
 
-class _MyReportsPageState extends State<MyReportsPage> {
-  static const String _getReportsUrl =
+/// The signed-in resident's reports from get_my_reports.php, as My Reports
+/// shows them. Used by My Reports and by the Leaderboard's points history
+/// (to open a report). Returns null when the session has ended (the app
+/// then goes back to login); throws when the reports could not be loaded.
+Future<List<Map<String, dynamic>>?> fetchMyReports(String userID) async {
+  const getReportsUrl =
       // 'http://192.168.1.6/citisense/api/get_my_reports.php';
       '$apiBaseUrl/get_my_reports.php';
   // 'http://10.127.214.252/citisense/api/get_my_reports.php';
   //'http://192.168.83.252/citisense/api/get_my_reports.php';
+  final uri = Uri.parse(
+    getReportsUrl,
+  ).replace(queryParameters: {'userID': userID});
+  final response = await http
+      .get(uri, headers: AuthSession.headers())
+      .timeout(const Duration(seconds: 10));
+
+  debugPrint('My Reports refresh: HTTP ${response.statusCode}');
+  if (ApiClient.checkSession(response)) return null;
+  if (response.statusCode != 200) {
+    throw Exception('Server returned status code ${response.statusCode}');
+  }
+
+  final decoded = jsonDecode(response.body);
+  if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
+    throw Exception('Server could not load reports');
+  }
+
+  final rawData = decoded['data'];
+  if (rawData is! List) {
+    throw const FormatException('Expected a list of reports');
+  }
+  return rawData
+      .map<Map<String, dynamic>>(
+        (item) => Map<String, dynamic>.from(item as Map),
+      )
+      .toList();
+}
+
+class _MyReportsPageState extends State<MyReportsPage> {
   int _selectedFilter = 1;
   String _searchQuery = '';
   bool _newestFirst = true;
@@ -354,33 +388,8 @@ class _MyReportsPageState extends State<MyReportsPage> {
 
     try {
       final requestUserID = widget.userID;
-      final uri = Uri.parse(
-        _getReportsUrl,
-      ).replace(queryParameters: {'userID': requestUserID});
-      final response = await http
-          .get(uri, headers: AuthSession.headers())
-          .timeout(const Duration(seconds: 10));
-
-      debugPrint('My Reports refresh: HTTP ${response.statusCode}');
-      if (ApiClient.checkSession(response)) return;
-      if (response.statusCode != 200) {
-        throw Exception('Server returned status code ${response.statusCode}');
-      }
-
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
-        throw Exception('Server could not load reports');
-      }
-
-      final rawData = decoded['data'];
-      if (rawData is! List) {
-        throw const FormatException('Expected a list of reports');
-      }
-      final loadedReports = rawData
-          .map<Map<String, dynamic>>(
-            (item) => Map<String, dynamic>.from(item as Map),
-          )
-          .toList();
+      final loadedReports = await fetchMyReports(requestUserID);
+      if (loadedReports == null) return; // session ended
 
       for (final report in loadedReports) {
         debugPrint(

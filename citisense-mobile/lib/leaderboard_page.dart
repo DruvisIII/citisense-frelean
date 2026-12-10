@@ -10,7 +10,7 @@ import 'package:citisense/auth_session.dart';
 import 'package:citisense/friendly_errors.dart';
 import 'package:citisense/live_updates.dart';
 import 'package:citisense/mascot.dart';
-import 'package:citisense/my_reports.dart'; // ReportCategoryStyle
+import 'package:citisense/my_reports.dart'; // fetchMyReports, ReportDetailsPage
 import 'package:citisense/ui_components.dart';
 
 // ============================================================
@@ -84,6 +84,70 @@ class PointsHistoryEntry {
     reason: json['reason']?.toString().trim() ?? '',
     date: parseApiTime(json['date']),
   );
+
+  /// What happened, in plain words for residents (from the server's
+  /// label and reason, see csPointClassLabel / csPointsReason).
+  String get title {
+    switch (label) {
+      case 'Main report':
+        return reason.startsWith('No longer a duplicate')
+            ? 'Now the first report'
+            : 'Report accepted';
+      case 'Duplicate report':
+        return reason.startsWith('Marked as a duplicate')
+            ? 'Someone reported it first'
+            : 'Duplicate report accepted';
+      case 'Waiting for review':
+        return 'Being checked again';
+      case 'Not accepted':
+        return 'Report not accepted';
+      case 'Already counted':
+        return 'Already counted';
+      case 'Not counted':
+        return 'Report removed';
+    }
+    if (reason.isNotEmpty) return reason;
+    return label.isNotEmpty ? label : 'Points updated';
+  }
+}
+
+const _monthNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Today", "Yesterday" or a date such as "Dec 8" (with the year when it
+/// is not this year), in Philippine time like the rest of the app.
+String _historyDayLabel(DateTime? time, {DateTime? now}) {
+  if (time == null) return 'Earlier';
+  final day = toManilaTime(time);
+  final today = toManilaTime(now ?? ServerClock.now());
+  final days = DateTime.utc(today.year, today.month, today.day)
+      .difference(DateTime.utc(day.year, day.month, day.day))
+      .inDays;
+  if (days == 0) return 'Today';
+  if (days == 1) return 'Yesterday';
+  final year = day.year == today.year ? '' : ', ${day.year}';
+  return '${_monthNames[day.month - 1]} ${day.day}$year';
+}
+
+/// "9:40 AM", in Philippine time.
+String _historyClock(DateTime? time) {
+  if (time == null) return '';
+  final t = toManilaTime(time);
+  final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final minute = t.minute.toString().padLeft(2, '0');
+  return '$hour:$minute ${t.hour >= 12 ? 'PM' : 'AM'}';
 }
 
 /// What get_leaderboard.php returns.
@@ -401,26 +465,123 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   // ---------------------------------------------- My Points
 
   Widget _buildMyPoints(LeaderboardData data) {
+    // Newest first (as the server sends it), grouped by day.
+    final groups = <MapEntry<String, List<PointsHistoryEntry>>>[];
+    for (final entry in data.history) {
+      final day = _historyDayLabel(entry.date);
+      if (groups.isEmpty || groups.last.key != day) {
+        groups.add(MapEntry(day, []));
+      }
+      groups.last.value.add(entry);
+    }
+
     return Column(
       key: const ValueKey('leaderboard-mine'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _SectionTitle('Points history'),
-        const SizedBox(height: 10),
-        if (data.history.isEmpty)
+        if (data.history.isEmpty) ...[
+          const SizedBox(height: 10),
           _emptyCard(
             icon: Icons.history_rounded,
             message:
                 'No points yet. When the barangay accepts your report, '
                 'the points you earn are listed here.',
-          )
-        else
-          for (final entry in data.history) ...[
-            _HistoryRow(entry: entry),
-            const SizedBox(height: 8),
+          ),
+        ] else ...[
+          const SizedBox(height: 3),
+          const Text(
+            'Tap a row to see the report.',
+            style: TextStyle(
+              fontFamily: appFontFamily,
+              fontSize: 12.5,
+              color: AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final group in groups) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Text(
+                group.key,
+                style: const TextStyle(
+                  fontFamily: appFontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            Material(
+              color: AppColors.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                side: const BorderSide(color: AppColors.border),
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < group.value.length; i++) ...[
+                    if (i > 0)
+                      const Divider(
+                        height: 1,
+                        indent: 68,
+                        endIndent: 16,
+                        color: AppColors.divider,
+                      ),
+                    _HistoryRow(
+                      entry: group.value[i],
+                      onTap: () => _openReport(group.value[i]),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
           ],
+        ],
       ],
     );
+  }
+
+  bool _openingReport = false;
+
+  /// Opens the report a points change is about, on the same details page
+  /// My Reports uses (with the same report data from get_my_reports.php).
+  Future<void> _openReport(PointsHistoryEntry entry) async {
+    if (_openingReport || entry.reportID.isEmpty) return;
+    _openingReport = true;
+    final messenger = ScaffoldMessenger.of(context);
+    void tell(String message) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.danger),
+      );
+    }
+
+    try {
+      final reports = await fetchMyReports(widget.userID);
+      if (!mounted || reports == null) return; // session ended
+      final report = reports.cast<Map<String, dynamic>?>().firstWhere(
+        (r) => r?['reportID']?.toString() == entry.reportID,
+        orElse: () => null,
+      );
+      if (report == null) {
+        tell('Report ${entry.reportID} is no longer available.');
+        return;
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              ReportDetailsPage(report: report, userID: widget.userID),
+        ),
+      );
+    } catch (e) {
+      if (mounted) tell(FriendlyErrors.fromException(e));
+    } finally {
+      _openingReport = false;
+    }
   }
 
   Widget _emptyCard({required IconData icon, required String message}) {
@@ -950,91 +1111,116 @@ class _YouBadge extends StatelessWidget {
 // ============================================================
 
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.entry});
+  const _HistoryRow({required this.entry, required this.onTap});
 
   final PointsHistoryEntry entry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    // Same icon and colors as the report's card on My Reports.
-    final category = ReportCategoryStyle.of({
-      'categoryName': entry.categoryName,
-    });
     final gained = entry.change >= 0;
-    final title = entry.categoryName.isEmpty
-        ? 'Report ${entry.reportID}'
-        : '${entry.categoryName} · ${entry.reportID}';
-    final when = relativeTime(entry.date);
+    final color = gained ? AppColors.success : AppColors.danger;
+    final soft = gained ? AppColors.successSoft : AppColors.dangerSoft;
+    final points = gained ? '+${entry.change}' : '−${entry.change.abs()}';
+    final time = _historyClock(entry.date);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: category.softColor,
-              shape: BoxShape.circle,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+              child: Icon(
+                gained
+                    ? Icons.arrow_upward_rounded
+                    : Icons.arrow_downward_rounded,
+                color: color,
+                size: 20,
+              ),
             ),
-            child: Icon(category.icon, color: category.color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: appHeadingFontFamily,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  entry.reason.isEmpty ? entry.label : entry.reason,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: appFontFamily,
-                    fontSize: 12.5,
-                    height: 1.35,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                if (when.isNotEmpty)
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    when,
+                    entry.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: appHeadingFontFamily,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  // The report ID always shows; a long category name is
+                  // shortened instead.
+                  DefaultTextStyle.merge(
+                    style: const TextStyle(
+                      fontFamily: appFontFamily,
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
+                    ),
+                    child: Row(
+                      children: [
+                        if (entry.categoryName.isNotEmpty)
+                          Flexible(
+                            child: Text(
+                              '${entry.categoryName} · ',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        Text(entry.reportID, maxLines: 1),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  width: 52,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: soft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    points,
+                    style: TextStyle(
+                      fontFamily: appHeadingFontFamily,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
+                  ),
+                ),
+                if (time.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    time,
                     style: const TextStyle(
                       fontFamily: appFontFamily,
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                     ),
                   ),
+                ],
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            gained ? '+${entry.change}' : '−${entry.change.abs()}',
-            style: TextStyle(
-              fontFamily: appHeadingFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: gained ? AppColors.success : AppColors.danger,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
